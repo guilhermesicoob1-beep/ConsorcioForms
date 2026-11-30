@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:22px 0}.stat,.panel,.form-card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:27px;margin-top:7px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar .search{max-width:330px}.toolbar select{padding:11px;border:1px solid var(--line);border-radius:10px;background:white}
 .table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:15px}table{width:100%;border-collapse:collapse;min-width:780px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-size:13px}th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#fafcfb}tr:last-child td{border-bottom:0}.tag{display:inline-block;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:800;background:#edf1ee;color:#53635a}.tag.green{background:#ddf6e8;color:#08733f}.tag.orange{background:#fff1d6;color:#916000}.tag.red{background:#ffe5e5;color:#a83232}
 .empty{text-align:center;padding:35px;color:var(--muted)}.hidden{display:none!important}
-.form-page{max-width:680px;margin:30px auto;padding:0 16px}.form-card{padding:26px}.form-card h1{margin:5px 0}.form-card .intro{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:22px}.two{display:grid;grid-template-columns:110px 1fr;gap:10px}.choices{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}.choice{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:white}.choice:has(input:checked){border-color:var(--green);background:#effaf4}.choice input{accent-color:var(--green)}.section{padding:14px 0;border-top:1px solid var(--line)}.section:first-of-type{border-top:0}.section .field{margin:10px 0}.hint{font-size:12px;color:var(--muted);margin-top:5px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail{background:#f7faf8;padding:12px;border-radius:10px}.detail small{display:block;color:var(--muted);margin-bottom:5px}.detail b{font-size:14px;overflow-wrap:anywhere}.modal-bg{position:fixed;inset:0;background:#10251dcc;display:grid;place-items:center;padding:16px;z-index:10}.modal{background:white;border-radius:16px;width:min(700px,100%);max-height:90vh;overflow:auto;padding:22px}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.modal h2{margin:0}.close{background:#eef2ef;padding:7px 11px}.message{white-space:pre-wrap;background:#f6f8f6;padding:14px;border-radius:10px;font-size:13px;line-height:1.5}.footer-note{text-align:center;color:var(--muted);font-size:11px;margin:18px}
+.form-page{max-width:680px;margin:30px auto;padding:0 16px}.form-card{padding:26px}.form-card h1{margin:5px 0}.form-card .intro{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:22px}.two{display:grid;grid-template-columns:110px 1fr;gap:10px}.choices{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}.choice{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:white}.choice:has(input:checked){border-color:var(--green);background:#effaf4}.choice input{accent-color:var(--green)}.section{padding:14px 0;border-top:1px solid var(--line)}.section:first-of-type{border-top:0}.section .field{margin:10px 0}.hint{font-size:12px;color:var(--muted);margin-top:5px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail{background:#f7faf8;padding:12px;border-radius:10px}.detail small{display:block;color:var(--muted);margin-bottom:5px}.detail b{font-size:14px;overflow-wrap:anywhere}#modalRoot{border:0;color:var(--text);width:min(700px,calc(100% - 32px))}#modalRoot::backdrop{background:#10251dcc}.modal{background:white;border-radius:16px;width:min(700px,100%);max-height:90vh;overflow:auto;padding:22px}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.modal h2{margin:0}.close{background:#eef2ef;padding:7px 11px}.message{white-space:pre-wrap;background:#f6f8f6;padding:14px;border-radius:10px;font-size:13px;line-height:1.5}.footer-note{text-align:center;color:var(--muted);font-size:11px;margin:18px}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.topbar{padding:12px 15px}.wrap{margin:18px auto}.detail-grid{grid-template-columns:1fr}.form-card{padding:19px}}
 
 #loginView,.form-page{background:radial-gradient(ellipse at 8% 0%,#356c2a 0%,transparent 45%),#101810}
@@ -345,7 +345,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
   font:700 16px/1 system-ui,sans-serif;
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
 </head>
 <body>
@@ -356,7 +356,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
   <form id="loginForm">
    <div class="field"><label for="username">Usuário</label><input id="username" type="text" autocomplete="username" required placeholder="Digite seu usuário"></div>
    <div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha"></div>
-   <div id="loginError" class="error"></div><button class="primary" style="width:100%">Entrar</button>
+   <div id="loginError" class="error" role="alert"></div><button class="primary" style="width:100%">Entrar</button>
   </form>
 
  </div>
@@ -375,14 +375,14 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
    </div>
    <div class="panel" style="margin-bottom:14px"><b>Relatório de formulários</b><p class="muted" style="margin-bottom:0">Os indicadores são atualizados automaticamente conforme os formulários são enviados e os leads são movimentados.</p></div>
    <div class="heading" style="margin:22px 0 12px"><div><h2 style="font-size:19px;margin:0">Leads recebidos</h2><div class="muted">Defina a prioridade dos critérios e a direção da ordenação.</div></div></div>
-   <div class="toolbar"><input class="search" id="search" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filterForm" aria-label="Filtrar por formulário" onchange="renderLeads()"><option value="">Todos os formulários</option></select><select id="filter" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
-   <div class="import-panel"><div class="heading"><div><b>Importar leads do Excel</b><p class="muted" style="margin:6px 0 0">Baixe o modelo, preencha os contatos e importe uma planilha .xlsx ou .xls.</p></div></div><div class="field" style="max-width:460px"><label for="importTargetForm">Formulário de destino dos leads</label><select id="importTargetForm" aria-label="Selecionar formulário para importar"><option value="">Selecione um formulário</option></select><p class="hint">Todos os leads desta planilha serão vinculados ao formulário escolhido. A coluna Formulário da planilha será ignorada.</p></div><div class="actions"><button class="secondary" type="button" onclick="downloadLeadTemplate()">↓ Baixar modelo Excel</button><button class="primary" type="button" onclick="refreshImportFormSelect();$('leadExcelFile').click()">↑ Importar planilha</button><input type="file" id="leadExcelFile" accept=".xlsx,.xls" hidden onchange="importLeadExcel(this)"></div><p id="excelImportStatus" class="hint" role="status"></p></div><div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
-   <div class="table-wrap"><table><thead><tr><th>Lead</th><th>Bem desejado</th><th id="dynamicLeadHeaders" style="display:none"></th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
+   <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filterForm" aria-label="Filtrar por formulário" onchange="renderLeads()"><option value="">Todos os formulários</option></select><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
+   <div class="import-panel"><div class="heading"><div><b>Importar leads do Excel</b><p class="muted" style="margin:6px 0 0">Baixe o modelo, preencha os contatos e importe uma planilha .xlsx ou .xls.</p></div></div><div class="field" style="max-width:460px"><label for="importTargetForm">Formulário de destino dos leads</label><select id="importTargetForm" aria-label="Selecionar formulário para importar"><option value="">Selecione um formulário</option></select><p class="hint">Todos os leads desta planilha serão vinculados ao formulário escolhido.</p></div><div class="actions"><button class="secondary" type="button" onclick="downloadLeadTemplate()">↓ Baixar modelo Excel</button><button class="primary" id="importExcelButton" type="button" onclick="chooseLeadExcel()">↑ Importar planilha</button><input type="file" id="leadExcelFile" accept=".xlsx,.xls" hidden onchange="importLeadExcel(this)"></div><p id="excelImportStatus" class="hint" role="status"></p></div><div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
+   <p id="leadLoadStatus" class="hint" role="status"></p><div class="table-wrap"><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
   </div>
   <div id="formPage" class="hidden"></div>
  </main>
 </section>
-<div id="modalRoot"></div>
+<dialog id="modalRoot" class="modal" aria-labelledby="crmDialogTitle"></dialog>
 <dialog id="formList" class="form-card" aria-labelledby="formListTitle" style="max-height:85vh;overflow:auto">
  <h2 id="formListTitle">Formulários</h2><p class="hint">Você pode excluir qualquer formulário, inclusive o principal. Os leads já recebidos são preservados.</p>
  <div class="editor-tabs"><button type="button" class="editor-tab active" onclick="switchManagementTab('forms')" id="tabForms">Formulários</button><button type="button" class="editor-tab" onclick="switchManagementTab('messages')" id="tabMessages">Respostas rápidas</button></div><div id="publishedForms"></div><div id="quickRepliesPanel" class="hidden"><p class="muted">Crie mensagens para selecionar no atendimento de cada lead. Use {nome}, {bem}, {valor}, {urgencia} e {interesse} para personalizar.</p><div id="quickRepliesList"></div><div class="import-panel"><b>Variáveis personalizadas</b><p class="hint">Crie variáveis para usar nas mensagens, como {consultor} ou {agencia}. Você pode definir um valor fixo ou vincular à resposta de uma pergunta do formulário.</p><div id="customVariablesList"></div><button class="secondary small" type="button" onclick="addReplyVariable()">+ Criar variável</button></div><button class="secondary" type="button" onclick="editQuickReply()">+ Nova resposta rápida</button></div>
@@ -434,24 +434,54 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_JNBImi0BvCacVcXoMkiU2A_rnyxtSL9
 const SUPABASE_TABLE = 'consorcio_leads';
 const supabaseConfigured = () => /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !SUPABASE_URL.includes('SEU-PROJETO') && !!SUPABASE_PUBLISHABLE_KEY;
 const supabaseEndpoint = () => SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/' + encodeURIComponent(SUPABASE_TABLE);
-function supabaseError(status, detail){let info;try{info=JSON.parse(detail)}catch{info={message:detail}};const message=info.message||detail||'Erro desconhecido';if(status===401)return 'Chave pública inválida ou projeto incorreto. '+message;if(status===403)return 'A política RLS não permite inserir registros. '+message;if(status===404)return 'Tabela não encontrada ou API indisponível. '+message;if(info.code==='42P01')return 'A tabela consorcio_leads não existe no schema public. '+message;if(info.code==='42703'||info.code==='PGRST204')return 'A estrutura da tabela não corresponde aos campos do formulário. '+message;return 'Supabase ('+status+'): '+message;}
+function supabaseError(status, detail){let info;try{info=JSON.parse(detail)}catch{info={message:detail}};const message=info?.message||detail||'Erro desconhecido';if(status===401)return 'Chave pública inválida ou projeto incorreto. '+message;if(status===403)return 'A política RLS não permite inserir registros. '+message;if(status===404)return 'Tabela não encontrada ou API indisponível. '+message;if(info.code==='42P01')return 'A tabela consorcio_leads não existe no schema public. '+message;if(info.code==='42703'||info.code==='PGRST204')return 'A estrutura da tabela não corresponde aos campos do formulário. '+message;return 'Supabase ('+status+'): '+message;}
 let leadsCache=[];
 let signedIn=false;
 const getLeads=()=>leadsCache;
-const saveLeads=x=>{leadsCache=x;};
+let leadLoadVersion = 0;
+let pollingLeads = false;
+let nextLeadPoll = 0;
+let leadPollDelay = 15000;
 let activePage='dashboard';
 let temporaryAccess = false;
 const sessionKey = 'crm_supabase_session_v1';
+function clearAdminSession(message = ''){
+ sessionStorage.removeItem(sessionKey);
+ signedIn = false;
+ temporaryAccess = false;
+ leadLoadVersion++;
+ leadsCache = [];
+ $('search').value='';
+ $('filter').value='all';
+ $('filterForm').value='';
+ $('excelImportStatus').textContent='';
+ closeModal();
+ for(const id of ['formList','formEditor','accessSettings']){
+  if($(id).open) $(id).close();
+ }
+ $('leadRows').replaceChildren();
+ $('leadLoadStatus').textContent = '';
+ $('appView').style.display = 'none';
+ $('loginView').style.display = 'grid';
+ $('loginError').textContent = message;
+ $('username').focus();
+}
 async function adminRequest(action, data = {}){
+ const token=action==='form_read'||action==='login'?null:sessionStorage.getItem(sessionKey);
  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/crm_admin_v1', {
   method: 'POST',
   headers: {apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type':'application/json'},
-  body: JSON.stringify({action, token:action==='form_read'?null:sessionStorage.getItem(sessionKey), data})
+  body: JSON.stringify({action, token, data})
  });
  if(!response.ok) throw new Error('Falha ao conectar ao painel. Confira se o SQL foi executado no Supabase.');
  const result = await response.json();
- if(result.active === false) sessionStorage.removeItem(sessionKey);
- if(result.message && action !== 'session') throw new Error(result.message);
+ if(result?.active===false && token && token===sessionStorage.getItem(sessionKey)){
+  if(action!=='logout'){
+   clearAdminSession('Sua sessão expirou. Entre novamente.');
+   if(action!=='session') throw new Error('Sua sessão expirou. Entre novamente.');
+  }
+ }
+ if(result?.message && action !== 'session') throw new Error(result.message);
  return result;
 }
 const baseQuestions = {
@@ -493,10 +523,11 @@ function allCrmColumns(){
  return [...byKey.values()];
 }
 function crmRoleOptions(){
- const fields={...crmFields};
- const current=forms[editingFormId]||{};
- for(const col of crmColumns(current))if(col.enabled!==false)fields[col.key]=col.label;
- for(const row of document.querySelectorAll('#crmColumnsEditor [data-crm-column]')){
+ const fields=Object.assign(Object.create(null),crmFields);
+ const editor=$('crmColumnsEditor');
+ const rows=editor?.querySelectorAll('[data-crm-column]') || [];
+ if(!editor) for(const col of crmColumns(forms[editingFormId])) if(col.enabled!==false) fields[col.key]=col.label;
+ for(const row of rows){
   const key=row.dataset.key,label=row.querySelector('[data-column-label]')?.value.trim();
   if(key&&label&&row.dataset.enabled!=='false')fields[key]=label;
  }
@@ -551,7 +582,7 @@ function inferCrmRole(question){
  return null;
 }
 function leadValues(answers){
- const result={};
+ const result=Object.create(null);
  for(const item of answers||[]){
   const role=item.role||inferCrmRole(item.question);
   if(role && String(item.answer??'').trim())result[role]=String(item.answer).trim();
@@ -584,10 +615,12 @@ async function copyFormLink(id){
 async function loadFormConfig(){
  try{
   const saved = await adminRequest('form_read');
+  if(!saved || typeof saved!=='object' || Array.isArray(saved)) throw new Error('Configuração inválida.');
   forms = saved.forms ?? {principal:saved};
   config = normalizeForm(forms[publicFormId || 'principal']);
   configAvailable = true;
   updateFormFilter();
+  refreshImportFormSelect();
  }catch{
   configAvailable = false;
  }
@@ -967,6 +1000,7 @@ $('formSettings').onsubmit = async event => {
   if(!result.updated) throw new Error('A publicação não foi confirmada.');
   forms[id] = draft;
   updateFormFilter();
+  refreshImportFormSelect();
   config = normalizeForm(forms.principal || {});
   $('formEditor').close();
   await loadLeads();
@@ -979,17 +1013,30 @@ $('formSettings').onsubmit = async event => {
 
 async function loadLeads(){
  if(!signedIn || temporaryAccess)return;
+ const version=++leadLoadVersion;
+ nextLeadPoll=Date.now()+15000;
  try{
  const rows=await adminRequest('leads');
+ if(version!==leadLoadVersion || !signedIn) return;
+ if(!Array.isArray(rows)) throw new Error('O servidor devolveu uma lista de leads inválida.');
  leadsCache=rows.map(r=>{
- const l={id:String(r.id),formId:r.form_id || 'principal',created:r.created_at,name:r.name||'Lead sem nome',ddd:r.ddd||'',phone:r.phone||'',asset:r.asset==='Outro'?(r.asset_other||'Outro'):(r.asset||''),value:Number(r.asset_price)||0,hasEntry:r.has_entry,entry:Number(r.entry_amount)||0,urgency:r.urgency==='Planejamento'?'Compra planejada':r.urgency,knows:r.knows_consorcio,intent:r.intent,status:r.status==='Fechado'?'closed':r.status==='Em atendimento'?'responded':'new'};
+ const l={id:String(r.id),formId:r.form_id || 'principal',created:r.created_at,name:r.name||'Lead sem nome',ddd:r.ddd||'',phone:r.phone||'',asset:r.asset==='Outro'?(r.asset_other||'Outro'):(r.asset||''),value:Number(r.asset_price)||0,hasEntry:r.has_entry,entry:Number(r.entry_amount)||0,urgency:r.urgency,knows:r.knows_consorcio,intent:r.intent,status:r.status==='Fechado'?'closed':r.status==='Em atendimento'?'responded':'new'};
  l.answers=Array.isArray(r.form_answers)?r.form_answers.filter(item=>typeof item?.question==='string' && typeof item.answer==='string'):[];
- l.urgency=l.urgency||leadFieldFromHistory(l.answers,'urgency');
+ l.urgency=displayUrgency(l.urgency||leadFieldFromHistory(l.answers,'urgency'));
  l.knows=l.knows||leadFieldFromHistory(l.answers,'knows');
  l.intent=l.intent||leadFieldFromHistory(l.answers,'intent');
  return l;
- });renderLeads();
- }catch(e){console.error(e);$('empty').textContent='Erro ao carregar leads: '+e.message;}
+ });
+ $('leadLoadStatus').textContent='';
+ leadPollDelay=15000;
+ nextLeadPoll=Date.now()+leadPollDelay;
+ renderLeads();
+ }catch(error){
+  if(version!==leadLoadVersion || !signedIn)return;
+  $('leadLoadStatus').textContent='Não foi possível atualizar os leads. '+error.message;
+  leadPollDelay=Math.min(leadPollDelay*2,120000);
+  nextLeadPoll=Date.now()+leadPollDelay;
+ }
 }
 const accessSettings = $('accessSettings');
 const accessForm = $('accessForm');
@@ -1036,22 +1083,26 @@ async function enterDashboard(session){
   return;
  }
  await loadFormConfig();
- showDashboard();
+ if(signedIn) showDashboard();
 }
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginError').textContent='';
  const button=e.target.querySelector('button');button.disabled=true;
  try{
  const session = await adminRequest('login', {username:$('username').value.trim(), password:$('password').value});
+ if(typeof session?.token!=='string' || !session.token) throw new Error('O servidor não confirmou o acesso.');
  sessionStorage.setItem(sessionKey, session.token);
  await enterDashboard(session);
  }catch(err){$('loginError').textContent=err.message;}finally{button.disabled=false;}
 });
 async function logout(){
+ const token=sessionStorage.getItem(sessionKey);
  try{
- await adminRequest('logout');
- signedIn=false;leadsCache=[];$('appView').style.display='none';$('loginView').style.display='grid';
- }catch(err){alert(err.message);}
+  if(token) await adminRequest('logout');
+  clearAdminSession();
+ }catch(error){
+  clearAdminSession('Sessão encerrada neste navegador. O servidor não confirmou o encerramento.');
+ }
 }
 function showDashboard(){document.body.classList.remove('public-form-active');document.body.style.removeProperty('background');document.body.style.removeProperty('background-image');document.documentElement.style.removeProperty('background');activePage='dashboard';$('dashboard').classList.remove('hidden');$('formPage').classList.add('hidden');renderLeads();loadLeads();}
 if(publicFormId !== null){
@@ -1068,7 +1119,7 @@ if(publicFormId !== null){
    : 'Não foi possível carregar o formulário. Atualize a página e tente novamente.';
  });
 }else{
- adminRequest('session').then(session=>{if(session.active)enterDashboard(session);})
+ if(sessionStorage.getItem(sessionKey)) adminRequest('session').then(session=>session.active?enterDashboard(session):undefined)
   .catch(error=>{$('loginError').textContent=error.message;});
 }
 function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden');$('formPage').classList.remove('hidden');$('formPage').innerHTML=`
@@ -1107,7 +1158,7 @@ function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden')
   document.body.style.backgroundSize='cover';document.body.style.backgroundRepeat='no-repeat';
   page.style.background='transparent';
   if(config.extendBanner && isBanner(config.cover)){
-   document.body.style.backgroundImage=`linear-gradient(180deg,transparent 0%,${color} 85%),url("${config.cover}")`;
+   document.body.style.backgroundImage=`linear-gradient(180deg,transparent 0%,${color} 85%),url(${JSON.stringify(config.cover)})`;
    document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center top';
   }
   // Contraste automático: também funciona com fundos claros escolhidos no editor.
@@ -1134,7 +1185,7 @@ function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden')
   if(isBanner(config.cover)){
    const banner=document.createElement('img');
    banner.src=config.cover;
-   banner.alt='';banner.className='public-banner'+' glow-banner';
+   banner.alt='';banner.className='public-banner'+(config.bannerGlow?' glow-banner':'');
    banner.style.cssText='display:block;width:100%;height:auto;border-radius:18px;margin-bottom:24px';
    header.replaceWith(banner);
   }else header.remove();
@@ -1193,7 +1244,11 @@ function setupQuestions(form){
  let current = questions[0];
  const readAnswer = question => {
   const input = question.querySelector('input,select');
-  return input.type==='radio' ? (question.querySelector('input:checked')?.value ?? '') : input.value;
+  if(input.type==='radio') return question.querySelector('input:checked')?.value ?? '';
+  if(input.type==='number' && ['value','entry'].includes(config.extra[question.dataset.extra]?.role)){
+   return input.value.replace('.',',');
+  }
+  return input.value;
  };
  const answered = () => [...history,current].filter(step=>step?.dataset.extra !== undefined)
   .map(step=>({question:config.extra[step.dataset.extra], answer:readAnswer(step)}))
@@ -1208,8 +1263,8 @@ function setupQuestions(form){
    const previous=answered();
    if(rule.field==='entryPercent'){
     const values=leadValues(previous.map(item=>({role:item.question.role,answer:item.answer})));
-    return values.value !== undefined && values.entry !== undefined &&
-     matchesEntryPercent(moneyNumber(values.entry),moneyNumber(values.value),rule.operator,rule.percent);
+    const entry=moneyNumber(values.entry), value=moneyNumber(values.value);
+    return entry!==null && value!==null && matchesEntryPercent(entry,value,rule.operator,rule.percent);
    }
    return previous.some(item=>item.question.id===rule.field &&
     item.answer.trim().toLowerCase()===rule.match.trim().toLowerCase());
@@ -1284,8 +1339,17 @@ function setupQuestions(form){
    if(input.id === 'entryValue' && input.dataset.none) continue;
    if(input.type !== 'radio' && !input.value.trim() && (input.required || current.dataset.extra === undefined)){
     input.setCustomValidity('Preencha este campo para continuar.');
-   }else if(input.inputMode === 'decimal' && moneyNumber(input.value) <= 0){
+   }else if(input.inputMode === 'decimal' && !(moneyNumber(input.value)>0)){
     input.setCustomValidity('Informe um valor maior que zero.');
+   }
+   if(current.dataset.extra!==undefined && input.value && input.type!=='radio'){
+    const role=config.extra[current.dataset.extra]?.role;
+    if(role==='value' || role==='entry'){
+     const amount=moneyNumber(readAnswer(current));
+     if(amount===null || (role==='value' && amount===0)){
+      input.setCustomValidity(role==='value'?'Informe um valor maior que zero.':'Informe uma entrada válida, igual ou maior que zero.');
+     }
+    }
    }
    const valid = input.reportValidity();
    input.setCustomValidity('');
@@ -1310,7 +1374,19 @@ function setupQuestions(form){
 
  renderQuestion(false);
 }
-function moneyNumber(v){return Number(String(v||'').replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''))||0;}
+function moneyNumber(value){
+ if(typeof value==='number') return Number.isFinite(value) && value>=0 ? value : null;
+ const text=String(value??'').trim().replace(/^R\$\s*/i,'');
+ if(!text) return null;
+ let normalized;
+ if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text)) normalized=text.replaceAll('.','').replace(',','.');
+ else if(/^\d+([.,]\d+)?$/.test(text)) normalized=text.replace(',','.');
+ else return null;
+ const number=Number(normalized);
+ return Number.isFinite(number) ? number : null;
+}
+const displayUrgency=value=>value==='Planejamento'?'Compra planejada':value;
+const storedUrgency=value=>value==='Compra planejada'?'Planejamento':value;
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});}
 function customLeadRow(answers){
  // Save the actual answer of each question mapped to a CRM field.
@@ -1326,19 +1402,20 @@ function customLeadRow(answers){
   name:clean('name'), ddd:validPhone?phone.slice(0,2):null,
   phone:validPhone?phone.slice(2):null,
   asset:clean('asset'), asset_price:price>0?price:null,
-  entry_amount:entry, has_entry:values.entry===undefined?null:entry>0?'Sim':'Não',
-  urgency:urgency==='Compra planejada'?'Planejamento':urgency,
+  entry_amount:entry??0, has_entry:entry===null?null:entry>0?'Sim':'Não',
+  urgency:storedUrgency(urgency),
   knows_consorcio:clean('knows'), intent:clean('intent'), status:'Novo'
  };
 }
 function legacyLeadRow(fd){
  const amount=moneyNumber(fd.get('value'));
  const entry=moneyNumber(fd.get('entry'));
- const hasEntry=($('entryValue').dataset.none || entry<=0)?'Não':'Sim';
- if(amount<=0) throw new Error('Informe um valor válido para o bem.');
+ const entryVisible=config.rules.entry==='Sempre' || fd.get('hasEntry')==='Sim';
+ const hasEntry=entryVisible && !$('entryValue').dataset.none && entry>0?'Sim':'Não';
+ if(!(amount>0)) throw new Error('Informe um valor válido para o bem.');
  const lead={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:new Date().toISOString(),name:fd.get('name').trim(),ddd:fd.get('ddd'),phone:fd.get('phone'),asset:fd.get('asset')==='Outro'?fd.get('other').trim():fd.get('asset'),value:amount,hasEntry,entry:hasEntry==='Sim'?entry:0,urgency:fd.get('urgency'),knows:fd.get('knows'),intent:fd.get('intent'),status:'new'};
 
- return {name:lead.name,ddd:lead.ddd,phone:lead.phone,asset:fd.get('asset'),asset_other:fd.get('asset')==='Outro'?lead.asset:null,asset_price:lead.value,has_entry:lead.hasEntry,entry_amount:lead.entry,urgency:lead.urgency==='Compra planejada'?'Planejamento':'Urgente',knows_consorcio:lead.knows,intent:lead.intent,status:'Novo'}; 
+ return {name:lead.name,ddd:lead.ddd,phone:lead.phone,asset:fd.get('asset'),asset_other:fd.get('asset')==='Outro'?lead.asset:null,asset_price:lead.value,has_entry:lead.hasEntry,entry_amount:lead.entry,urgency:storedUrgency(lead.urgency),knows_consorcio:lead.knows,intent:lead.intent,status:'Novo'}; 
 }
 async function submitLead(form, answers){
  const fd=new FormData(form);
@@ -1358,54 +1435,117 @@ async function submitLead(form, answers){
 function renderLeads(){
  const formId=$('filterForm').value;
  const all=getLeads().filter(lead=>!formId || lead.formId===formId);$('countGenerated').textContent=all.length;$('countResponded').textContent=all.filter(x=>x.status==='responded').length;$('countClosed').textContent=all.filter(x=>x.status==='closed').length;$('countHot').textContent=all.filter(x=>x.status==='new').length;
- const q=($('search')?.value||'').toLowerCase(),filter=$('filter')?.value||'all';
- let rows=all.filter(l=>(l.name+' '+l.ddd+l.phone).toLowerCase().includes(q));
+ const query=$('search').value.trim();
+ const nameQuery=normalizeQuestionLabel(query);
+ const phoneQuery=query.replace(/\D/g,'');
+ const phoneSearch=phoneQuery && /^[+\d().\s-]+$/.test(query);
+ const filter=$('filter').value;
+ let rows=all.filter(lead=>!query || (nameQuery && normalizeQuestionLabel(lead.name).includes(nameQuery))
+  || (phoneSearch && (String(lead.ddd)+lead.phone).includes(phoneQuery)));
  if(filter!=='all')rows=rows.filter(l=>l.status===filter);
  rows.sort(compareLeads);
  const columns=allCrmColumns();
- const head=$('leadRows').closest('table').querySelector('thead tr');
- head.innerHTML='<th>Lead</th><th>Bem desejado</th>'+columns.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'<th>Status</th><th>Ações</th>';
+ const head=$('dynamicLeadHeaders');
+ head.innerHTML='<th>Lead</th><th>Bem desejado</th>'+columns.map(c=>'<th scope="col">'+esc(c.label)+'</th>').join('')+'<th>Status</th><th>Ações</th>';
  $('leadRows').innerHTML=rows.map(l=>`<tr>
- <td><b>${esc(l.name)}</b><br><span class="muted">(${esc(l.ddd)}) ${esc(l.phone)}</span></td><td>${esc(l.asset)}</td>${columns.map(c=>'<td>'+esc(getLeadColumnValue(l,c)||'—')+'</td>').join('')}<td>${statusTag(l.status)}</td><td><div class="actions"><button class="secondary small" onclick="showDetails('${l.id}')">Ver resposta</button><button class="secondary small" onclick="editLead('${l.id}')">Editar</button><button class="danger small" onclick="deleteLead('${l.id}')" title="Excluir este lead definitivamente">Excluir</button></div></td></tr>`).join('');
+ <td><b>${esc(l.name)}</b><br><span class="muted">(${esc(l.ddd)}) ${esc(l.phone)}</span></td><td>${esc(l.asset)}</td>${columns.map(c=>'<td>'+esc(getLeadColumnValue(l,c)||'—')+'</td>').join('')}<td>${statusTag(l.status)}</td><td><div class="actions"><button class="secondary small" data-lead-action="details" data-lead-id="${esc(l.id)}">Ver resposta</button><button class="secondary small" data-lead-action="edit" data-lead-id="${esc(l.id)}">Editar</button><button class="danger small" data-lead-action="delete" data-lead-id="${esc(l.id)}" title="Excluir este lead definitivamente">Excluir</button></div></td></tr>`).join('');
+ $('empty').textContent=query || filter!=='all' || formId ? 'Nenhum lead encontrado com estes filtros.' : 'Nenhum formulário recebido ainda.';
  $('empty').classList.toggle('hidden',rows.length>0);
 }
+$('leadRows').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-lead-action]');
+ if(!button)return;
+ const {leadAction,leadId}=button.dataset;
+ if(leadAction==='details') showDetails(leadId);
+ if(leadAction==='edit') editLead(leadId);
+ if(leadAction==='delete') deleteLead(leadId);
+});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function statusTag(s){return s==='closed'?'<span class="tag red">Fechado</span>':s==='responded'?'<span class="tag orange">Em atendimento</span>':'<span class="tag">Novo</span>';}
 function showDetails(id){
  const l=getLeads().find(x=>x.id===id);if(!l)return;
- const msg='';
- $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><div><h2>${esc(l.name)}</h2><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" onclick="closeModal()">✕</button></div>
+ const modal=$('modalRoot');
+ modal.innerHTML=`<div class="modal-head"><div><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
  <p>${statusTag(l.status)}</p>
  <div class="detail-grid">
  ${detail('Telefone','('+l.ddd+') '+l.phone)}${detail('Bem desejado',l.asset)}${detail('Valor do bem',money(l.value))}${detail('Tem entrada?',l.hasEntry)}${detail('Valor da entrada',l.hasEntry==='Sim'?money(l.entry):'Não possui')}${detail('Urgência',l.urgency)}${detail('Conhece consórcio?',l.knows)}${detail('Interesse',l.intent)}${allCrmColumns().filter(c=>!['urgency','knows','intent'].includes(c.key)).map(c=>detail(c.label,getLeadColumnValue(l,c))).join('')}${l.answers.map(item=>detail(item.question,item.answer)).join('')}
  </div>
- <h3 style="font-size:15px;margin:20px 0 8px">Respostas rápidas</h3><div class="field"><label>Selecionar resposta rápida</label><select id="leadMessageTemplate" onchange="updateLeadMessage('${l.id}')"></select></div><div class="message" id="leadMessagePreview">Selecione uma resposta rápida para visualizar a mensagem.</div>
- <div class="actions" style="margin-top:16px"><button class="secondary" onclick="editLead('${l.id}')">Editar lead</button><button class="primary" ${l.phone?"":"disabled"} onclick="openWhatsApp('${l.id}')">Abrir WhatsApp</button><button class="secondary" onclick="copyMessage('${l.id}')">Copiar mensagem</button><button class="secondary" onclick="setStatus('${l.id}','responded')">Marcar em atendimento</button><button class="danger" onclick="setStatus('${l.id}','closed')">Fechar lead</button><button class="danger" onclick="deleteLead('${l.id}')">Excluir lead</button></div>
- </div></div>`;
- populateLeadMessages(l);
+ <h3 style="font-size:15px;margin:20px 0 8px">Respostas rápidas</h3><div class="field"><label for="leadMessageTemplate">Selecionar resposta rápida</label><select id="leadMessageTemplate"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div>
+ <p id="leadActionStatus" class="hint" role="status"></p>
+ <div class="actions" style="margin-top:16px"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="primary" id="contactLead">Abrir WhatsApp</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button><button class="secondary" id="markLead">Marcar em atendimento</button><button class="danger" id="closeLead">Fechar lead</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
+ populateLeadMessages();
+ $('leadMessageTemplate').onchange=()=>updateLeadMessage(id);
+ $('editCurrentLead').onclick=()=>editLead(id);
+ $('contactLead').disabled=!whatsappPhone(l);
+ $('contactLead').onclick=()=>openWhatsApp(id);
+ $('copyLeadMessage').onclick=()=>copyMessage(id);
+ $('contactLead').title=$('contactLead').disabled?'Lead sem telefone válido com DDD.':'';
+ $('markLead').onclick=()=>setStatus(id,'responded');
+ $('closeLead').onclick=()=>setStatus(id,'closed');
+ $('deleteCurrentLead').onclick=()=>deleteLead(id);
+ if(!modal.open) modal.showModal();
+ else modal.querySelector('.close').focus();
 }
-function detail(k,v){return `<div class="detail"><small>${k}</small><b>${esc(v)}</b></div>`;}
-function closeModal(){$('modalRoot').innerHTML='';}
+function detail(k,v){return `<div class="detail"><small>${esc(k)}</small><b>${esc(v)}</b></div>`;}
+function closeModal(){if($('modalRoot').open)$('modalRoot').close();}
+$('modalRoot').addEventListener('close',event=>{
+ if(!event.currentTarget.open)event.currentTarget.replaceChildren();
+});
+function whatsappPhone(lead){
+ const ddd=String(lead.ddd??'').replace(/\D/g,'');
+ const phone=String(lead.phone??'').replace(/\D/g,'');
+ return /^\d{2}$/.test(ddd) && /^\d{8,9}$/.test(phone) ? '55'+ddd+phone : '';
+}
 async function openWhatsApp(id){
  const lead=getLeads().find(item=>item.id===id);
- if(!lead?.phone) return;
+ if(!lead)return;
+ const phone=whatsappPhone(lead);
+ if(!phone)return;
  const message=selectedMessage(lead);
- const url='https://wa.me/55'+lead.ddd+lead.phone.replace(/\D/g,'')+(message?'?text='+encodeURIComponent(message):'');
- const tab = window.open('about:blank','_blank');
- if(!tab){alert('Permita a abertura de novas janelas para acessar o WhatsApp.');return;}
- tab.opener = null;
- tab.location.replace(url);
+ const url='https://wa.me/'+phone+(message?'?text='+encodeURIComponent(message):'');
+ const tab=window.open('about:blank','_blank');
+ if(!tab){
+  const link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent='Abrir WhatsApp em nova aba';
+  link.addEventListener('click',()=>recordWhatsAppOpen(lead),{once:true});
+  $('leadActionStatus').replaceChildren('A abertura automática foi bloqueada. ',link);
+  return;
+ }
+ try{
+  tab.opener=null;
+  tab.location.href=url;
+ }catch{
+  tab.close();
+  $('leadActionStatus').textContent='Não foi possível abrir o WhatsApp.';
+  return;
+ }
+ await recordWhatsAppOpen(lead);
+}
+async function recordWhatsAppOpen(lead){
  if(lead.status!=='new') return;
  try{
-  if(configAvailable) await adminRequest('whatsapp_open',{id});
-  else await adminRequest('status',{id,status:'Em atendimento'});
-  closeModal();
+  if(configAvailable) await adminRequest('whatsapp_open',{id:lead.id});
+  else await adminRequest('status',{id:lead.id,status:'Em atendimento'});
+  const dialogStatus=$('leadActionStatus');
+  if(dialogStatus) dialogStatus.textContent='Lead marcado como em atendimento.';
   await loadLeads();
  }catch(error){
-  alert('O WhatsApp abriu, mas não foi possível atualizar o status: '+error.message);
+  const status=$('leadActionStatus');
+  if(status)status.textContent='Não foi possível atualizar o status: '+error.message;
  }
 }
-function copyMessage(id){const l=getLeads().find(x=>x.id===id);if(l)navigator.clipboard?.writeText(selectedMessage(l)).then(()=>alert('Mensagem copiada.')).catch(()=>alert(selectedMessage(l)));}
+async function copyMessage(id){
+ const lead=getLeads().find(item=>item.id===id);
+ const message=lead && selectedMessage(lead);
+ if(!message)return;
+ try{
+  await navigator.clipboard.writeText(message);
+  if($('leadActionStatus')) $('leadActionStatus').textContent='Mensagem copiada.';
+ }catch{
+  prompt('Copie a mensagem:',message);
+ }
+}
 async function setStatus(id,status){
  try{
  const dbStatus=status==='closed'?'Fechado':status==='responded'?'Em atendimento':'Novo';
@@ -1416,8 +1556,9 @@ async function setStatus(id,status){
 
 function editLead(id){
  const l=getLeads().find(x=>x.id===id);if(!l)return;
- const field=(label,key,value,type='text')=>`<div class="field"><label for="edit_${key}">${label}</label><input id="edit_${key}" type="${type}" value="${esc(value??'')}"></div>`;
- $('modalRoot').innerHTML=`<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Editar lead</h2><button class="close" onclick="closeModal()">✕</button></div><form id="leadEditForm" onsubmit="saveEditedLead(event,'${l.id}')">
+ const field=(label,key,value,type='text')=>`<div class="field"><label for="edit_${key}">${label}</label><input id="edit_${key}" type="${type}" ${type==='number'?'min="0" step="any"':''} value="${esc(value??'')}"></div>`;
+ const modal=$('modalRoot');
+ modal.innerHTML=`<div class="modal-head"><h2 id="crmDialogTitle">Editar lead</h2><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div><form id="leadEditForm">
  ${field('Nome','name',l.name==='Lead sem nome'?'':l.name)}
  <div class="detail-grid">${field('DDD','ddd',l.ddd)}${field('Telefone','phone',l.phone)}</div>
  ${field('Bem desejado','asset',l.asset)}
@@ -1427,14 +1568,17 @@ function editLead(id){
  ${field('Conhece consórcio?','knows',l.knows)}
  ${field('Interesse','intent',l.intent)}
  <p class="hint" id="leadEditStatus" role="status">Campos em branco serão mantidos sem informação.</p>
- <div class="actions"><button class="primary" type="submit">Salvar alterações</button><button class="secondary" type="button" onclick="closeModal()">Cancelar</button></div></form></div></div>`;
+ <div class="actions"><button class="primary" type="submit">Salvar alterações</button><button class="secondary" type="button" onclick="closeModal()">Cancelar</button></div></form>`;
+ $('leadEditForm').onsubmit=event=>saveEditedLead(event,id);
+ if(!modal.open) modal.showModal();
+ $('edit_name').focus();
 }
 async function saveEditedLead(event,id){
  event.preventDefault();const form=event.target,button=form.querySelector('[type=submit]'),message=$('leadEditStatus');
  const get=k=>$('edit_'+k).value.trim();const ddd=get('ddd').replace(/\D/g,''),phone=get('phone').replace(/\D/g,'');
  if((ddd||phone)&&(!/^\d{2}$/.test(ddd)||!/^\d{8,9}$/.test(phone))){message.textContent='Informe DDD com 2 dígitos e telefone com 8 ou 9 dígitos, ou deixe ambos vazios.';return;}
  const number=k=>get(k)===''?null:Number(get(k));
- const data={name:get('name')||null,ddd:ddd||null,phone:phone||null,asset:get('asset')||null,asset_price:number('value'),entry_amount:number('entry'),urgency:get('urgency')||null,knows_consorcio:get('knows')||null,intent:get('intent')||null};
+ const data={name:get('name')||null,ddd:ddd||null,phone:phone||null,asset:get('asset')||null,asset_price:number('value'),entry_amount:number('entry'),urgency:storedUrgency(get('urgency'))||null,knows_consorcio:get('knows')||null,intent:get('intent')||null};
  button.disabled=true;message.textContent='Salvando alterações...';
  try{
   // A edição usa a sessão administrativa. Não expor credenciais privilegiadas no HTML.
@@ -1450,7 +1594,7 @@ async function deleteForm(id){
  try{
   const result=await adminRequest('form_delete',{id});
   if(result?.updated!==true && result?.deleted!==true)throw new Error('O servidor não confirmou a exclusão. A função crm_admin_v1 precisa aceitar form_delete.');
-  delete forms[id];updateFormFilter();renderFormList();await loadLeads();
+  delete forms[id];updateFormFilter();refreshImportFormSelect();renderFormList();await loadLeads();
  }catch(error){alert('Não foi possível excluir o formulário: '+error.message+(error.message==='Operação inválida.'?'\n\nA função SQL crm_admin_v1 precisa ser atualizada no Supabase.':''));}
 }
 async function deleteLead(id){
@@ -1464,19 +1608,29 @@ async function deleteLead(id){
 }
 const replyStorage='crm_quick_replies_v2';
 const sortStorage='crm_sort_rules_v2';
-let quickReplies=JSON.parse(localStorage.getItem(replyStorage)||'[]');
-let sortRules=JSON.parse(localStorage.getItem(sortStorage)||'[{"field":"urgency","direction":"asc"},{"field":"asset","direction":"asc"},{"field":"created","direction":"desc"}]');
+function readStoredList(key, fallback, valid){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(value))return value.filter(valid);
+ }catch{}
+ return fallback;
+}
+function defaultSort(){
+ return [{field:'urgency',direction:'asc'},{field:'asset',direction:'asc'},{field:'created',direction:'desc'}];
+}
+let quickReplies=readStoredList(replyStorage,[],item=>typeof item?.title==='string' && typeof item.body==='string');
 const sortFields={urgency:'Urgência',asset:'Bem desejado',intent:'Interesse',name:'Nome do lead',status:'Status',value:'Valor do bem',entry:'Valor da entrada',created:'Data de cadastro'};
+let sortRules=readStoredList(sortStorage,defaultSort(),item=>item && Object.hasOwn(sortFields,item.field) && ['asc','desc'].includes(item.direction));
 function compareLeads(a,b){for(const rule of sortRules){let av=a[rule.field],bv=b[rule.field];if(rule.field==='created'){av=new Date(av).getTime();bv=new Date(bv).getTime();}if(['value','entry','created'].includes(rule.field)){av=Number(av)||0;bv=Number(bv)||0;}else{av=String(av||'').toLocaleLowerCase('pt-BR');bv=String(bv||'').toLocaleLowerCase('pt-BR');}const diff=typeof av==='number'?av-bv:av.localeCompare(bv,'pt-BR',{numeric:true});if(diff)return rule.direction==='desc'?-diff:diff;}return new Date(b.created)-new Date(a.created);}
 function persistSort(){localStorage.setItem(sortStorage,JSON.stringify(sortRules));renderSortRules();renderLeads();}
-function resetSort(){sortRules=[{field:'urgency',direction:'asc'},{field:'asset',direction:'asc'},{field:'created',direction:'desc'}];persistSort();}
+function resetSort(){sortRules=defaultSort();persistSort();}
 function moveSort(i,delta){const j=i+delta;if(j<0||j>=sortRules.length)return;[sortRules[i],sortRules[j]]=[sortRules[j],sortRules[i]];persistSort();}
 function renderSortRules(){const el=$('sortRules');if(!el)return;el.innerHTML=sortRules.map((r,i)=>`<div class="sort-row"><span class="sort-number">${i+1}</span><select aria-label="Critério ${i+1}" onchange="sortRules[${i}].field=this.value;persistSort()">${Object.entries(sortFields).map(([key,label])=>`<option value="${key}" ${r.field===key?'selected':''}>${label}</option>`).join('')}</select><select aria-label="Direção ${i+1}" onchange="sortRules[${i}].direction=this.value;persistSort()"><option value="asc" ${r.direction==='asc'?'selected':''}>Crescente ↑</option><option value="desc" ${r.direction==='desc'?'selected':''}>Decrescente ↓</option></select><button class="secondary small" onclick="moveSort(${i},-1)" title="Subir">↑</button><button class="secondary small" onclick="moveSort(${i},1)" title="Descer">↓</button><button class="danger small" onclick="sortRules.splice(${i},1);persistSort()" title="Remover">×</button></div>`).join('')+`<button class="secondary small" onclick="sortRules.push({field:'created',direction:'desc'});persistSort()">+ Adicionar critério</button>`;}
 function switchManagementTab(tab){$('publishedForms').classList.toggle('hidden',tab!=='forms');$('quickRepliesPanel').classList.toggle('hidden',tab!=='messages');$('tabForms').classList.toggle('active',tab==='forms');$('tabMessages').classList.toggle('active',tab==='messages');$('createFormButton').classList.toggle('hidden',tab!=='forms');if(tab==='messages'){renderQuickReplies();renderCustomVariables();}}
 function renderQuickReplies(){$('quickRepliesList').innerHTML=quickReplies.map((r,i)=>`<div class="reply-item"><strong>${esc(r.title)}</strong><p class="muted">${esc(r.body).slice(0,180)}</p><div class="actions"><button class="secondary small" onclick="editQuickReply(${i})">Editar</button><button class="danger small" onclick="deleteQuickReply(${i})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma resposta rápida cadastrada.</p>';}
-function editQuickReply(i=-1){const r=quickReplies[i]||{title:'',body:''};$('modalRoot').innerHTML=`<div class="modal-bg"><div class="modal"><h2>${i<0?'Nova':'Editar'} resposta rápida</h2><div class="field"><label>Nome do template</label><input id="replyTitle" maxlength="90" value="${esc(r.title)}" placeholder="Ex.: Primeiro contato"></div><div class="field"><label>Mensagem</label><textarea id="replyBody" rows="8" placeholder="Olá, {nome}!">${esc(r.body)}</textarea></div><p class="hint">Clique em uma variável para inserir no texto:</p><div class="variable-grid" id="replyVariableChips"></div><div class="actions"><button class="primary" onclick="saveQuickReply(${i})">Salvar</button><button class="secondary" onclick="closeModal()">Cancelar</button></div></div></div>`;renderReplyChips();}
+function editQuickReply(i=-1){const r=quickReplies[i]||{title:'',body:''};$('modalRoot').innerHTML=`<h2 id="crmDialogTitle">${i<0?'Nova':'Editar'} resposta rápida</h2><div class="field"><label for="replyTitle">Nome do template</label><input id="replyTitle" maxlength="90" value="${esc(r.title)}" placeholder="Ex.: Primeiro contato"></div><div class="field"><label for="replyBody">Mensagem</label><textarea id="replyBody" rows="8" placeholder="Olá, {nome}!">${esc(r.body)}</textarea></div><p class="hint">Clique em uma variável para inserir no texto:</p><div class="variable-grid" id="replyVariableChips"></div><div class="actions"><button class="primary" onclick="saveQuickReply(${i})">Salvar</button><button class="secondary" onclick="closeModal()">Cancelar</button></div>`;renderReplyChips();$('modalRoot').showModal();$('replyTitle').focus();}
 const variableStorage='crm_custom_message_variables_v1';
-let customVariables=JSON.parse(localStorage.getItem(variableStorage)||'[]');
+let customVariables=readStoredList(variableStorage,[],item=>typeof item?.key==='string' && typeof item.value==='string');
 function persistVariables(){localStorage.setItem(variableStorage,JSON.stringify(customVariables));renderCustomVariables();}
 function addReplyVariable(){customVariables.push({key:'',value:''});renderCustomVariables();}
 function updateReplyVariable(i,field,value){customVariables[i][field]=value.trim();localStorage.setItem(variableStorage,JSON.stringify(customVariables));}
@@ -1486,11 +1640,18 @@ function renderReplyChips(){const keys=['nome','bem','valor','urgencia','interes
 function insertReplyVariable(key){const el=$('replyBody');const start=el.selectionStart,end=el.selectionEnd;el.setRangeText('{'+key+'}',start,end,'end');el.focus();}
 function saveQuickReply(i){const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body){alert('Preencha o nome e a mensagem.');return;}if(i<0)quickReplies.push({title,body});else quickReplies[i]={title,body};localStorage.setItem(replyStorage,JSON.stringify(quickReplies));closeModal();renderQuickReplies();}
 function deleteQuickReply(i){if(!confirm('Excluir esta resposta rápida?'))return;quickReplies.splice(i,1);localStorage.setItem(replyStorage,JSON.stringify(quickReplies));renderQuickReplies();}
-function formatReply(body,l){const standard={nome:(l.name||'').split(' ')[0],bem:l.asset||'',valor:money(l.value),urgencia:l.urgency||'',interesse:l.intent||''};const vars={...standard};for(const v of customVariables){if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v.key))continue;const field=String(v.value||'').trim();const answer=(l.answers||[]).find(a=>normalizeQuestionLabel(a.question)===normalizeQuestionLabel(field)||a.role===field);vars[v.key.toLowerCase()]=standard[field.toLowerCase()]??l[field]??answer?.answer??field;}return body.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g,(match,key)=>Object.hasOwn(vars,key.toLowerCase())?String(vars[key.toLowerCase()]??''):match);}
-function populateLeadMessages(l){const sel=$('leadMessageTemplate');if(!sel)return;sel.innerHTML='<option value="">Selecione uma resposta rápida (opcional)</option>'+quickReplies.map((r,i)=>`<option value="${i}">${esc(r.title)}</option>`).join('');}
+function formatReply(body,l){const standard={nome:(l.name||'').split(' ')[0],bem:l.asset||'',valor:money(l.value),urgencia:l.urgency||'',interesse:l.intent||''};const vars=Object.assign(Object.create(null),standard);for(const v of customVariables){if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v.key))continue;const field=String(v.value||'').trim();const answer=(l.answers||[]).find(a=>normalizeQuestionLabel(a.question)===normalizeQuestionLabel(field)||a.role===field);vars[v.key.toLowerCase()]=(Object.hasOwn(standard,field.toLowerCase())?standard[field.toLowerCase()]:undefined)??(Object.hasOwn(l,field)?l[field]:undefined)??answer?.answer??field;}return body.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g,(match,key)=>Object.hasOwn(vars,key.toLowerCase())?String(vars[key.toLowerCase()]??''):match);}
+function populateLeadMessages(){const sel=$('leadMessageTemplate');if(!sel)return;sel.innerHTML='<option value="">Selecione uma resposta rápida (opcional)</option>'+quickReplies.map((r,i)=>`<option value="${i}">${esc(r.title)}</option>`).join('');}
 function selectedMessage(l){const sel=$('leadMessageTemplate');const index=sel?.value;if(index!==undefined&&index!==''&&quickReplies[Number(index)])return formatReply(quickReplies[Number(index)].body,l);return '';}
-function updateLeadMessage(id){const l=getLeads().find(x=>x.id===id);if(l&&$('leadMessagePreview'))$('leadMessagePreview').textContent=selectedMessage(l)||'Nenhuma resposta rápida selecionada. O WhatsApp abrirá sem mensagem preenchida.';}
-const excelColumns=['Nome','DDD','Telefone','Bem desejado','Valor do bem','Valor da entrada','Urgência','Conhece consórcio','Interesse','Formulário'];
+function updateLeadMessage(id){
+ const lead=getLeads().find(item=>item.id===id);
+ if(!lead || !$('leadMessagePreview'))return;
+ const message=selectedMessage(lead);
+ $('copyLeadMessage').disabled=!message;
+ $('leadActionStatus').textContent='';
+ $('leadMessagePreview').textContent=message || 'Nenhuma resposta rápida selecionada. O WhatsApp abrirá sem mensagem preenchida.';
+}
+const excelColumns=['Nome','DDD','Telefone','Bem desejado','Valor do bem','Valor da entrada','Urgência','Conhece consórcio','Interesse'];
 function refreshImportFormSelect(){
  const sel=$('importTargetForm');if(!sel)return;
  const previous=sel.value;
@@ -1498,90 +1659,115 @@ function refreshImportFormSelect(){
  for(const [id,form] of Object.entries(forms||{}))sel.add(new Option((form?.title|| (id==='principal'?'Principal':id))+' — '+id,id));
  if(Object.hasOwn(forms,previous))sel.value=previous;
 }
-function downloadLeadTemplate(){if(typeof XLSX==='undefined'){alert('Biblioteca Excel indisponível. Verifique sua conexão.');return;}const example=['Maria Silva','31','999999999','Automóvel',50000,5000,'Compra planejada','Sim','Quero contratar','principal'];const ws=XLSX.utils.aoa_to_sheet([excelColumns,example]);ws['!cols']=excelColumns.map(x=>({wch:Math.max(x.length+4,18)}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');XLSX.writeFile(wb,'modelo_importacao_leads.xlsx');}
-// Importação tolerante: campos inválidos são descartados individualmente.
+function downloadLeadTemplate(){if(typeof XLSX==='undefined'){alert('Biblioteca Excel indisponível. Verifique sua conexão.');return;}const example=['Maria Silva','31','999999999','Automóvel',50000,5000,'Compra planejada','Sim','Quero contratar'];const ws=XLSX.utils.aoa_to_sheet([excelColumns,example]);ws['!cols']=excelColumns.map(x=>({wch:Math.max(x.length+4,18)}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');XLSX.writeFile(wb,'modelo_importacao_leads.xlsx');}
+function chooseLeadExcel(){
+ refreshImportFormSelect();
+ if(!$('importTargetForm').value || !configAvailable){
+  $('excelImportStatus').textContent='Selecione um formulário de destino antes de importar.';
+  $('importTargetForm').focus();
+  return;
+ }
+ $('leadExcelFile').click();
+}
+
 async function importLeadExcel(input){
- const status=$('excelImportStatus'),file=input.files?.[0];if(!file)return;
+ const status=$('excelImportStatus'), file=input.files?.[0];
+ const button=$('importExcelButton'), selector=$('importTargetForm');
+ if(!file || button.disabled)return;
+ const targetForm=selector.value;
+ const targetLabel=selector.selectedOptions[0]?.textContent || targetForm;
+ const sessionToken=sessionStorage.getItem(sessionKey);
+ button.disabled=true;selector.disabled=true;
  status.textContent='Lendo planilha...';
  try{
+  if(!signedIn || temporaryAccess || !sessionToken)throw Error('Entre no painel para importar leads.');
+  if(!targetForm || !configAvailable || !Object.hasOwn(forms,targetForm))throw Error('Selecione um formulário de destino antes de importar.');
   if(typeof XLSX==='undefined')throw Error('Biblioteca Excel indisponível. Verifique a conexão.');
-  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  const sheet=wb.Sheets[wb.SheetNames[0]];
+  const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  const sheet=workbook.Sheets[workbook.SheetNames[0]];
   if(!sheet)throw Error('Nenhuma aba encontrada no arquivo.');
-  const rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
+  const rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true});
   if(!rows.length)throw Error('A planilha está vazia.');
-  refreshImportFormSelect();
-  const targetForm=$('importTargetForm')?.value;
-  if(!targetForm||!Object.hasOwn(forms,targetForm))throw Error('Selecione um formulário de destino antes de importar.');
-  const normalized=[];let ignored=0,discarded=0;
-  const cleanText=v=>String(v??'').trim();
-  const parseAmount=v=>{
-   const str=cleanText(v);if(!str)return null;
-   const compact=str.replace(/\s|R\$/gi,'');
-   if(!/^[+-]?[\d.,]+$/.test(compact))return null;
-   const n=moneyNumber(str);
-   return Number.isFinite(n)&&n>=0?n:null;
-  };
-  for(let i=0;i<rows.length;i++){
-   const r=rows[i],get=k=>cleanText(r[k]);
-   if(Object.values(r).every(v=>!cleanText(v))){ignored++;continue;}
+  const cleanText=value=>String(value??'').trim();
+  const header=value=>normalizeQuestionLabel(value);
+  const knownHeaders=new Set(excelColumns.map(header));
+  if(!Object.keys(rows[0]).some(key=>knownHeaders.has(header(key))))throw Error('Os cabeçalhos da primeira aba não correspondem ao modelo do CRM.');
+  const normalized=[];
+  let ignored=0, corrected=0;
+  for(const row of rows){
+   const fields=new Map(Object.entries(row).map(([key,value])=>[header(key),value]));
+   const get=key=>cleanText(fields.get(header(key)));
    const name=get('Nome')||null;
    const rawDdd=get('DDD'),rawPhone=get('Telefone');
-   const ddd=rawDdd.replace(/\D/g,''),phone=rawPhone.replace(/\D/g,'');
+   const ddd=rawDdd.replace(/\D/g,'');
+   const phone=rawPhone.replace(/\D/g,'');
+   const fullPhone=phone.replace(/^55(?=\d{10,11}$)/,'');
    let digits='';
-   if(!rawDdd&&!rawPhone)digits='';
-   else if(!rawDdd&&/^\d{10,11}$/.test(phone))digits=phone;
-   else if(/^\d{2}$/.test(ddd)&&/^\d{8,9}$/.test(phone))digits=ddd+phone;
-   else discarded++;
-   const formId=targetForm;
-   const price=parseAmount(get('Valor do bem'));
-   const entry=parseAmount(get('Valor da entrada'));
-   if(get('Valor do bem')&&price===null)discarded++;
-   if(get('Valor da entrada')&&entry===null)discarded++;
+   if(!rawDdd && /^\d{10,11}$/.test(fullPhone))digits=fullPhone;
+   else if(/^\d{2}$/.test(ddd) && /^\d{8,9}$/.test(phone))digits=ddd+phone;
+   const price=moneyNumber(fields.get(header('Valor do bem')));
+   const entry=moneyNumber(fields.get(header('Valor da entrada')));
    const lead={name,ddd:digits?digits.slice(0,2):null,phone:digits?digits.slice(2):null,
     asset:get('Bem desejado')||null,asset_price:price,entry_amount:entry,
-    has_entry:entry===null?null:entry>0?'Sim':'Não',urgency:get('Urgência')||null,
+    has_entry:entry===null?null:entry>0?'Sim':'Não',urgency:storedUrgency(get('Urgência')||null),
     knows_consorcio:get('Conhece consórcio')||null,intent:get('Interesse')||null,
-    status:'Novo',form_id:formId};
-   // Não cadastrar linhas que só contenham um ID de formulário.
-   if(!name&&!digits&&!lead.asset&&price===null&&entry===null&&!lead.urgency&&!lead.knows_consorcio&&!lead.intent){ignored++;continue;}
+    status:'Novo',form_id:targetForm};
+   if(!name&&!digits&&!lead.asset&&price===null&&entry===null&&!lead.urgency&&!lead.knows_consorcio&&!lead.intent){
+    ignored++;
+    continue;
+   }
+   if(((rawDdd||rawPhone)&&!digits) || (get('Valor do bem')&&price===null) || (get('Valor da entrada')&&entry===null)) corrected++;
    normalized.push(lead);
   }
   if(!normalized.length)throw Error('Nenhum lead com dados aproveitáveis foi encontrado.');
   if(normalized.length>500)throw Error('Importe no máximo 500 leads por arquivo.');
-  if(!confirm('Importar '+normalized.length+' lead(s) para '+($('importTargetForm').selectedOptions[0]?.textContent||targetForm)+'? Dados inválidos serão deixados em branco e '+ignored+' linha(s) sem dados serão ignoradas.')){status.textContent='Importação cancelada.';return;}
-  let done=0,failed=0;
-  // Envios individuais impedem que uma linha rejeitada cancele toda a planilha.
-  for(const lead of normalized){
-   try{
-    // Em erros de validação do banco, tenta novamente sem os campos opcionais.
-    // Erros de rede, autenticação e permissões não podem ser resolvidos deixando campos vazios.
-    const optional=['intent','knows_consorcio','urgency','has_entry','entry_amount','asset_price','asset','phone','ddd','name'];
-    const payload={...lead};let saved=false;
-    for(let attempt=0;attempt<=optional.length;attempt++){
-     const res=await fetch(supabaseEndpoint(),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},body:JSON.stringify(payload)});
-     if(res.ok){saved=true;break;}
-     if([401,403,404,429].includes(res.status)||res.status>=500)break;
-     let err={};try{err=await res.json();}catch(e){}
-     const message=String(err.message||err.details||'');
-     const field=optional.find(k=>Object.hasOwn(payload,k)&&(message.includes(k)||message.includes('"'+k+'"')));
-     if(field){delete payload[field];discarded++;continue;}
-     // Sem indicação de campo, não remova valores arbitrariamente.
-     break;
-    }
-    if(saved)done++;else failed++;
-   }catch(e){failed++;}
-   if((done+failed)%10===0)status.textContent=(done+failed)+' de '+normalized.length+' registros processados...';
+  if(!confirm('Importar '+normalized.length+' lead(s) para '+targetLabel+'? '+corrected+' linha(s) têm campos inválidos que ficarão em branco. '+ignored+' linha(s) serão ignoradas.')){
+   status.textContent='Importação cancelada.';
+   return;
   }
-  try{await loadLeads();}catch(e){}
-  status.textContent='Importação finalizada: '+done+' lead(s) salvos, '+failed+' rejeitados pelo banco, '+ignored+' linhas ignoradas e '+discarded+' campos inválidos desconsiderados.';
-  if(failed)status.textContent+=' Se houver rejeições, verifique permissões e campos obrigatórios no Supabase.';
- }catch(err){status.textContent='Erro na importação: '+err.message;}finally{input.value='';}
+  let done=0, rejected=0, unconfirmed=0, firstError='';
+  for(const lead of normalized){
+   if(!signedIn || sessionStorage.getItem(sessionKey)!==sessionToken)break;
+   try{
+    const response=await fetch(supabaseEndpoint(),{method:'POST',
+     headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,Prefer:'return=minimal'},
+     body:JSON.stringify(lead)});
+    if(response.ok)done++;
+    else if(response.status>=500){
+     unconfirmed++;
+     firstError ||= 'O servidor retornou HTTP '+response.status+'.';
+     break;
+    }else{
+     rejected++;
+     firstError ||= supabaseError(response.status,await response.text().catch(()=>''));
+     if([401,403,404,429].includes(response.status))break;
+    }
+   }catch{
+    unconfirmed++;
+    firstError ||= 'A conexão caiu durante o envio. Confira a lista de leads antes de importar novamente.';
+    break;
+   }
+   if((done+rejected)%10===0)status.textContent=(done+rejected)+' de '+normalized.length+' registros processados...';
+  }
+  await loadLeads();
+  const pending=normalized.length-done-rejected-unconfirmed;
+  status.textContent=done+' lead(s) salvos, '+rejected+' rejeitados, '+ignored+' linhas ignoradas e '+corrected+' linhas preparadas com campos inválidos em branco.';
+  if(unconfirmed || pending)status.textContent+=' '+unconfirmed+' envio(s) sem confirmação e '+pending+' registro(s) não enviados.';
+  if(firstError)status.textContent+=' '+firstError;
+ }catch(error){
+  status.textContent='Erro na importação: '+error.message;
+ }finally{
+  input.value='';button.disabled=false;selector.disabled=false;
+ }
 }
 
 renderSortRules();
 
-setInterval(()=>{if(signedIn&&activePage==='dashboard'&&!document.hidden)loadLeads();},15000);
+setInterval(async ()=>{
+ if(!signedIn || temporaryAccess || activePage!=='dashboard' || document.hidden || pollingLeads || Date.now()<nextLeadPoll)return;
+ pollingLeads=true;
+ try{await loadLeads();}finally{pollingLeads=false;}
+},15000);
 </script>
 </body>
 </html>
