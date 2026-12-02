@@ -593,7 +593,17 @@ function leadFieldFromHistory(answers,role){
  const item=(answers||[]).find(a=>(a.role||inferCrmRole(a.question))===role && String(a.answer??'').trim());
  return item?String(item.answer).trim():'';
 }
-const publicFormId = new URLSearchParams(location.search).get('form');
+const formLinkParams = new URLSearchParams(location.search);
+const publicFormId = formLinkParams.get('form') ?? decodeShortFormId(formLinkParams.get('f'));
+const isPublicFormLink = formLinkParams.has('form') || formLinkParams.has('f');
+
+function decodeShortFormId(code){
+ if(code==='p') return 'principal';
+ if(code?.length!==22 || !/^[A-Za-z0-9_-]{21}[AQgw]$/.test(code)) return null;
+ const bytes=atob(code.replace(/-/g,'+').replace(/_/g,'/')+'==');
+ const hex=Array.from(bytes,byte=>byte.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+ return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+}
 
 function normalizeForm(saved = {}){
  return {...defaultConfig, ...saved,
@@ -603,11 +613,17 @@ function normalizeForm(saved = {}){
 }
 
 function formLink(id){
- return location.origin + location.pathname + '?form=' + encodeURIComponent(id);
+ const url=location.origin + location.pathname;
+ if(id==='principal') return url+'?f=p';
+ if(id.length!==36 || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)){
+  return url+'?form='+encodeURIComponent(id);
+ }
+ const bytes=id.replace(/-/g,'').match(/../g).map(pair=>String.fromCharCode(parseInt(pair,16))).join('');
+ const code=btoa(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return url+'?f='+code;
 }
 
-async function copyFormLink(id){
- const url=formLink(id);
+async function copyFormLink(url){
  try{await navigator.clipboard.writeText(url);alert('Link copiado: '+url);}
  catch{prompt('Copie o link do formulário:',url);}
 }
@@ -907,7 +923,8 @@ function renderFormList(){
   const open = document.createElement('a');
   open.className = 'form-open-link';
   open.setAttribute('aria-label','Abrir formulário para preenchimento');
-  open.href = formLink(id);
+  const link = new URL(formLink(id));
+  open.href = link.href;
   open.target = '_blank';
   open.rel = 'noopener';
   open.textContent = 'Abrir para preencher ↗';
@@ -916,8 +933,8 @@ function renderFormList(){
   remove.disabled=false;remove.title='Excluir formulário definitivamente';
   remove.onclick=()=>deleteForm(id);
   const copy=document.createElement('button');
-  copy.type='button';copy.className='secondary';copy.textContent='Copiar link';
-  copy.onclick=()=>copyFormLink(id);
+  copy.type='button';copy.className='secondary';copy.textContent=link.searchParams.has('f')?'Copiar link curto':'Copiar link';
+  copy.onclick=()=>copyFormLink(link.href);
   actions.append(edit,open,copy,remove);
   row.append(title,actions);
   container.append(row);
@@ -1105,7 +1122,7 @@ async function logout(){
  }
 }
 function showDashboard(){document.body.classList.remove('public-form-active');document.body.style.removeProperty('background');document.body.style.removeProperty('background-image');document.documentElement.style.removeProperty('background');activePage='dashboard';$('dashboard').classList.remove('hidden');$('formPage').classList.add('hidden');renderLeads();loadLeads();}
-if(publicFormId !== null){
+if(isPublicFormLink){
  $('loginView').style.display='none';
  $('appView').style.display='block';
  document.querySelector('.topbar').style.display='none';
@@ -1113,7 +1130,7 @@ if(publicFormId !== null){
  $('formPage').classList.remove('hidden');
  $('formPage').textContent = 'Carregando formulário…';
  loadFormConfig().then(()=>{
-  if(configAvailable && Object.hasOwn(forms,publicFormId || 'principal')) showLeadForm();
+  if(configAvailable && publicFormId !== null && Object.hasOwn(forms,publicFormId || 'principal')) showLeadForm();
   else $('formPage').textContent = configAvailable
    ? 'Este formulário não foi encontrado.'
    : 'Não foi possível carregar o formulário. Atualize a página e tente novamente.';
