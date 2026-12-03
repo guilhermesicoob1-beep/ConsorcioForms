@@ -593,11 +593,13 @@ function leadFieldFromHistory(answers,role){
  const item=(answers||[]).find(a=>(a.role||inferCrmRole(a.question))===role && String(a.answer??'').trim());
  return item?String(item.answer).trim():'';
 }
+const seguroFormId = 'c258865a-3d97-4bcc-a56d-32a94d92c5e1';
 const formLinkParams = new URLSearchParams(location.search);
 const publicFormId = formLinkParams.get('form') ?? decodeShortFormId(formLinkParams.get('f'));
 const isPublicFormLink = formLinkParams.has('form') || formLinkParams.has('f');
 
 function decodeShortFormId(code){
+ if(code==='seguro') return seguroFormId;
  if(code==='p') return 'principal';
  if(code?.length!==22 || !/^[A-Za-z0-9_-]{21}[AQgw]$/.test(code)) return null;
  const bytes=atob(code.replace(/-/g,'+').replace(/_/g,'/')+'==');
@@ -614,6 +616,7 @@ function normalizeForm(saved = {}){
 
 function formLink(id){
  const url=location.origin + location.pathname;
+ if(id===seguroFormId) return url+'?f=seguro';
  if(id==='principal') return url+'?f=p';
  if(id.length!==36 || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)){
   return url+'?form='+encodeURIComponent(id);
@@ -1130,7 +1133,15 @@ if(isPublicFormLink){
  $('formPage').classList.remove('hidden');
  $('formPage').textContent = 'Carregando formulário…';
  loadFormConfig().then(()=>{
-  if(configAvailable && publicFormId !== null && Object.hasOwn(forms,publicFormId || 'principal')) showLeadForm();
+  if(configAvailable && publicFormId !== null && Object.hasOwn(forms,publicFormId || 'principal')){
+   if(publicFormId===seguroFormId){
+    const url=new URL(location.href);
+    url.searchParams.delete('form');
+    url.searchParams.set('f','seguro');
+    if(url.href!==location.href) history.replaceState(history.state,'',url);
+   }
+   showLeadForm();
+  }
   else $('formPage').textContent = configAvailable
    ? 'Este formulário não foi encontrado.'
    : 'Não foi possível carregar o formulário. Atualize a página e tente novamente.';
