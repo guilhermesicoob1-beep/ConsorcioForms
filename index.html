@@ -1481,12 +1481,27 @@ async function submitLead(form, answers){
  }catch(err){console.error(err);alert('Não foi possível enviar o formulário. '+(err instanceof TypeError?'Falha de rede ou bloqueio de CORS. Verifique a URL e a conexão.':err.message));if(submitButton){submitButton.disabled=false;submitButton.textContent=config.send;$('backQuestion').disabled=false;}}
 }
 
+function stageRole(label){
+ const key=String(label).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+ return ({novo:'new',leadnovo:'new',novolead:'new',cotacao:'quote',email:'email',ematendimento:'service'})[key];
+}
 function stagesFor(id){
- return forms[id]?.stages || [{id:'new',label:'Novo'},{id:'responded',label:'Em atendimento'},{id:'closed',label:'Fechado'}];
+ const form=forms[id]||{};
+ const original=form.stages||[{id:'new',label:'Novo'},{id:'responded',label:'Em atendimento'},{id:'closed',label:'Fechado'}];
+ const stages=original.map(s=>({...s,role:s.role||stageRole(s.label)}));
+ if(!stages.some(s=>s.role==='new') && !stages.find(s=>s.id==='new')?.role){
+  const initial=stages.find(s=>s.id==='new');if(initial)initial.role='new';
+ }
+ if(!form.stageFlowVersion){
+  const insertAt=Math.max(0,stages.findIndex(s=>s.id==='new')+1);
+  const missing=[['quote','Cotação'],['email','E-mail'],['service','Em atendimento']].filter(([role])=>!stages.some(s=>s.role===role));
+  stages.splice(insertAt,0,...missing.map(([role,label])=>({id:'flow-'+role,label,role})));
+ }
+ return stages;
 }
 function addStageField(stage){
  const row=document.createElement('div');row.className='row-inline';
- const field=document.createElement('input');field.required=true;field.maxLength=64;field.value=stage.label;field.dataset.stage=stage.id;field.setAttribute('aria-label','Nome do processo');row.append(field);
+ const field=document.createElement('input');field.required=true;field.maxLength=64;field.value=stage.label;field.dataset.stage=stage.id;field.dataset.role=stage.role||'';field.setAttribute('aria-label','Nome do processo');row.append(field);
  if(!['new','responded','closed'].includes(stage.id)){
   const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.className='secondary small';remove.onclick=()=>row.remove();row.append(remove);
  }
@@ -1570,13 +1585,13 @@ $('addStage').onclick=()=>addStageField({id:crypto.randomUUID(),label:''});
 $('processForm').onsubmit=async event=>{
  event.preventDefault();
  const id=$('processFormId').value;
- const stages=Array.from($('stageFields').querySelectorAll('input'),field=>({id:field.dataset.stage,label:field.value.trim()}));
+ const stages=Array.from($('stageFields').querySelectorAll('input'),field=>({id:field.dataset.stage,label:field.value.trim(),role:field.dataset.role||stageRole(field.value)}));
  if(stages.some(s=>!s.label)||new Set(stages.map(s=>s.label.toLocaleLowerCase())).size!==stages.length){$('processError').textContent='Use um nome diferente para cada processo.';return;}
  $('saveProcesses').disabled=true;
  try{
   await loadFormConfig();
   if(!configAvailable||!forms[id])throw Error('Formulário indisponível.');
-  const form={...forms[id],stages};
+  const form={...forms[id],stages,stageFlowVersion:1};
   const result=await adminRequest('form_publish',{id,form});
   if(!result?.updated)throw Error('A alteração não foi confirmada.');
   forms[id]=form;renderLeads();$('processDialog').close();
@@ -1601,7 +1616,7 @@ function renderLeads(){
  const head=$('dynamicLeadHeaders');
  head.innerHTML='<th>Lead</th><th>Bem desejado</th>'+columns.map(c=>'<th scope="col">'+esc(c.label)+'</th>').join('')+'<th>Status</th><th>Ações</th>';
  $('leadRows').innerHTML=rows.map(l=>`<tr>
- <td><b>${esc(l.name)}</b><br><span class="muted">(${esc(l.ddd)}) ${esc(l.phone)}</span></td><td>${esc(l.asset)}</td>${columns.map(c=>'<td>'+esc(getLeadColumnValue(l,c)||'—')+'</td>').join('')}<td>${statusTag(l.status)}</td><td><div class="actions"><button class="secondary small" data-lead-action="details" data-lead-id="${esc(l.id)}">Ver resposta</button><button class="secondary small" data-lead-action="edit" data-lead-id="${esc(l.id)}">Editar</button><button class="danger small" data-lead-action="delete" data-lead-id="${esc(l.id)}" title="Excluir este lead definitivamente">Excluir</button></div></td></tr>`).join('');
+ <td><b>${esc(l.name)}</b><br><span class="muted">(${esc(l.ddd)}) ${esc(l.phone)}</span></td><td>${esc(l.asset)}</td>${columns.map(c=>'<td>'+esc(getLeadColumnValue(l,c)||'—')+'</td>').join('')}<td>${statusTag(l)}</td><td><div class="actions"><button class="secondary small" data-lead-action="details" data-lead-id="${esc(l.id)}">Ver resposta</button><button class="secondary small" data-lead-action="edit" data-lead-id="${esc(l.id)}">Editar</button><button class="danger small" data-lead-action="delete" data-lead-id="${esc(l.id)}" title="Excluir este lead definitivamente">Excluir</button></div></td></tr>`).join('');
  $('empty').textContent=query || filter!=='all' || formId ? 'Nenhum lead encontrado com estes filtros.' : 'Nenhum formulário recebido ainda.';
  $('empty').classList.toggle('hidden',rows.length>0);
 }
@@ -1614,12 +1629,17 @@ $('leadRows').addEventListener('click',event=>{
  if(leadAction==='delete') deleteLead(leadId);
 });
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function statusTag(s){return s==='closed'?'<span class="tag red">Fechado</span>':s==='responded'?'<span class="tag orange">Em atendimento</span>':'<span class="tag">Novo</span>';}
+function statusTag(lead){
+ const id=currentStage(lead);
+ const stage=stagesFor(lead.formId).find(s=>s.id===id);
+ const color=id==='closed'?' red':stage?.role==='service'?' orange':'';
+ return '<span class="tag'+color+'">'+esc(stage?.label||'Novo')+'</span>';
+}
 function showDetails(id){
  const l=getLeads().find(x=>x.id===id);if(!l)return;
  const modal=$('modalRoot');
  modal.innerHTML=`<div class="modal-head"><div><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
- <p>${statusTag(l.status)}</p>
+ <p>${statusTag(l)}</p>
  <h3>Informações cadastradas</h3><div class="detail-grid">${registeredFields(l)}</div>
  <h3>Processo do cliente</h3><div class="actions" id="leadProcesses"></div>
  <h3 style="font-size:15px;margin:20px 0 8px">Respostas rápidas</h3><div class="field"><label for="leadMessageTemplate">Selecionar resposta rápida</label><select id="leadMessageTemplate"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div>
@@ -1677,17 +1697,12 @@ async function openWhatsApp(id){
  await recordWhatsAppOpen(lead);
 }
 async function recordWhatsAppOpen(lead){
- if(lead.status!=='new') return;
- try{
-  if(configAvailable) await adminRequest('whatsapp_open',{id:lead.id});
-  else await adminRequest('status',{id:lead.id,status:'Em atendimento'});
-  const dialogStatus=$('leadActionStatus');
-  if(dialogStatus) dialogStatus.textContent='Lead marcado como em atendimento.';
-  await loadLeads();
- }catch(error){
-  const status=$('leadActionStatus');
-  if(status)status.textContent='Não foi possível atualizar o status: '+error.message;
- }
+ const stages=stagesFor(lead.formId);
+ const active=stages.find(stage=>stage.id===currentStage(lead));
+ const targetRole=active?.role==='new'?'quote':active?.role==='email'?'service':null;
+ if(!targetRole)return;
+ const next=stages.find(stage=>stage.role===targetRole);
+ if(next)await moveStage(lead,next.id,true);
 }
 async function copyMessage(id){
  const lead=getLeads().find(item=>item.id===id);
