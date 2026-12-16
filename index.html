@@ -1503,10 +1503,34 @@ function stagesFor(id){
 function addStageField(stage){
  const row=document.createElement('div');row.className='row-inline';
  const field=document.createElement('input');field.required=true;field.maxLength=64;field.value=stage.label;field.dataset.stage=stage.id;field.dataset.role=stage.role||'';field.setAttribute('aria-label','Nome do processo');row.append(field);
+ for(const [direction,label] of [['up','↑ Subir'],['down','↓ Descer']]){
+  const button=document.createElement('button');
+  button.type='button';button.className='secondary small';
+  button.dataset.direction=direction;button.textContent=label;
+  button.onclick=()=>{
+   const before=direction==='up';
+   const adjacent=before?row.previousElementSibling:row.nextElementSibling;
+   if(!adjacent)return;
+   const list=row.parentElement;
+   if(before)list.insertBefore(row,adjacent);
+   else list.insertBefore(adjacent,row);
+   updateStageOrderControls();
+   (button.disabled?field:button).focus();
+  };
+  row.append(button);
+ }
  if(!['new','responded','closed'].includes(stage.id)){
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.className='secondary small';remove.onclick=()=>row.remove();row.append(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.className='secondary small';remove.onclick=()=>{row.remove();updateStageOrderControls();};row.append(remove);
  }
  $('stageFields').append(row);
+ updateStageOrderControls();
+}
+function updateStageOrderControls(){
+ const rows=Array.from($('stageFields').children);
+ rows.forEach((row,index)=>{
+  row.querySelector('[data-direction="up"]').disabled=index===0;
+  row.querySelector('[data-direction="down"]').disabled=index===rows.length-1;
+ });
 }
 function registeredFields(l){
  const form=forms[l.formId];
