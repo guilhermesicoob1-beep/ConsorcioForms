@@ -354,6 +354,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
 #board .lane{flex:1 0 205px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:110px}
 #board .card{background:var(--white);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;margin:8px 0}
 #board .card select{display:block;width:100%;margin-top:8px}#board .lane h4{margin:0}
+.tools-dialog{width:min(650px,94vw);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:24px}.tools-dialog::backdrop{background:#09241bb8}.tools-dialog form[method=dialog]{margin-top:18px}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -395,8 +396,18 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
 <dialog id="modalRoot" class="modal" aria-labelledby="crmDialogTitle"></dialog>
 <dialog id="formList" class="form-card" aria-labelledby="formListTitle" style="max-height:85vh;overflow:auto">
  <h2 id="formListTitle">Formulários</h2><p class="hint">Você pode excluir qualquer formulário, inclusive o principal. Os leads já recebidos são preservados.</p>
- <div class="editor-tabs"><button type="button" class="editor-tab active" onclick="switchManagementTab('forms')" id="tabForms">Formulários</button><button type="button" class="editor-tab" onclick="switchManagementTab('messages')" id="tabMessages">Respostas rápidas</button></div><div id="publishedForms"></div><div id="quickRepliesPanel" class="hidden"><p class="muted">Crie mensagens para selecionar no atendimento de cada lead. Use {nome}, {bem}, {valor}, {urgencia} e {interesse} para personalizar.</p><div id="quickRepliesList"></div><div class="import-panel"><b>Variáveis personalizadas</b><p class="hint">Crie variáveis para usar nas mensagens, como {consultor} ou {agencia}. Você pode definir um valor fixo ou vincular à resposta de uma pergunta do formulário.</p><div id="customVariablesList"></div><button class="secondary small" type="button" onclick="addReplyVariable()">+ Criar variável</button></div><button class="secondary" type="button" onclick="editQuickReply()">+ Nova resposta rápida</button></div>
+ <div id="publishedForms"></div>
  <div class="actions"><button class="secondary" id="closeFormList" type="button">Fechar</button><button class="primary" id="createFormButton" type="button">Criar formulário</button></div>
+</dialog>
+<dialog id="repliesDialog" class="form-card tools-dialog" aria-labelledby="replyHeading">
+ <h2 id="replyHeading">Respostas rápidas</h2><div id="quickRepliesPanel"><p class="muted">Crie mensagens para selecionar no atendimento de cada lead. Use {nome}, {bem}, {valor}, {urgencia} e {interesse} para personalizar.</p><div id="quickRepliesList"></div><div class="import-panel"><b>Variáveis personalizadas</b><p class="hint">Crie variáveis para usar nas mensagens, como {consultor} ou {agencia}. Você pode definir um valor fixo ou vincular à resposta de uma pergunta do formulário.</p><div id="customVariablesList"></div><button class="secondary small" type="button" onclick="addReplyVariable()">+ Criar variável</button></div><button class="secondary" type="button" onclick="editQuickReply()">+ Nova resposta rápida</button></div>
+ <form method="dialog"><button class="secondary">Fechar</button></form>
+</dialog>
+<dialog id="processDialog" class="form-card tools-dialog" aria-labelledby="processHeading">
+ <h2 id="processHeading">Botões de processo</h2>
+ <form id="processForm"><label class="field">Formulário<select id="processFormId" required></select></label>
+ <div id="stageFields"></div><button class="secondary" type="button" id="addStage">Adicionar processo</button>
+ <p id="processError" role="status"></p><div class="actions"><button type="button" class="secondary" id="cancelProcess">Fechar</button><button type="submit" class="primary" id="saveProcesses">Salvar processos</button></div></form>
 </dialog>
 <dialog id="formEditor" class="form-card" aria-labelledby="formEditorTitle" style="max-height:85vh;overflow:auto">
  <h2 id="formEditorTitle">Criar e editar formulário</h2><div class="editor-steps"><span>01 · Aparência</span><span>02 · Perguntas</span><span>03 · Publicação</span></div>
@@ -466,7 +477,7 @@ function clearAdminSession(message = ''){
  $('filterForm').value='';
  $('excelImportStatus').textContent='';
  closeModal();
- for(const id of ['formList','formEditor','accessSettings']){
+ for(const id of ['formList','formEditor','accessSettings','repliesDialog','processDialog']){
   if($(id).open) $(id).close();
  }
  $('leadRows').replaceChildren();
@@ -844,7 +855,6 @@ function renderFormEditor(draft){
  '<input id="backgroundHex" aria-label="Código HEX da cor de fundo" placeholder="#003641" maxlength="7" required pattern="#?[0-9a-fA-F]{6}" value="'+esc(draft.background || '#101810')+'">'+
  '</div></div>'+
   `<div class="appearance-options"><div class="field"><label>Estilo do fundo</label><select name="backgroundMode" id="backgroundMode"><option value="solid">Cor sólida</option><option value="gradient">Degradê</option></select></div><div class="gradient-studio" id="gradientStudio" hidden><label>Escolha um degradê</label><div class="gradient-presets" id="gradientPresets"></div><div class="gradient-controls"><div class="field"><label>Cor inicial</label><div class="gradient-color-row"><input type="color" id="gradientStartPicker" aria-label="Selecionar cor inicial"><input type="text" id="gradientStartHex" maxlength="7" aria-label="HEX da cor inicial"></div></div><div class="field"><label>Cor final</label><div class="gradient-color-row"><input type="color" name="gradientEnd" id="gradientEnd" value="${esc(draft.gradientEnd||'#003641')}"><input type="text" id="gradientEndHex" maxlength="7" aria-label="HEX da cor final"></div></div></div><label>Direção do degradê</label><div class="gradient-directions" id="gradientDirections"></div><div class="gradient-angle-line"><input type="range" id="gradientAngleSlider" min="0" max="360" step="1" aria-label="Ângulo do degradê"><input type="number" name="gradientAngle" id="gradientAngle" min="0" max="360" value="${esc(draft.gradientAngle??135)}" aria-label="Ângulo em graus"><span>graus</span></div></div><label class="toggle-row"><input type="checkbox" name="extendBanner" ${draft.extendBanner?'checked':''}> Estender as cores do banner para o fundo (efeito ambiente)</label><label class="toggle-row"><input type="checkbox" name="bannerGlow" ${draft.bannerGlow!==false?'checked':''}> Brilho nos botões (cor principal do formulário)</label></div><div id="appearancePreview" class="appearance-preview">Prévia do fundo</div>`+
-  '<section id="stageEditor"><h3>Botões de processo</h3><p class="hint">Edite os nomes das etapas ou adicione um processo.</p><div id="stageFields"></div><button class="secondary" type="button" id="addStage">Adicionar processo</button></section>'+
   '<section class="crm-fields-panel"><div class="crm-fields-head"><div><h3>Campos e filtros do CRM</h3><p class="hint">Defina quais respostas aparecerão no CRM e na planilha de leads.</p></div></div><div id="crmColumnsEditor"></div><button type="button" class="secondary" id="addCrmColumn">＋ Adicionar campo ao CRM</button><p class="crm-fields-note">Os campos ativados ficam disponíveis em <b>Usar no CRM</b> e aparecem na tabela de leads. Use ↑ e ↓ para ordenar.</p></section>'+
   '<h3>Perguntas do formulário</h3>'+
  (editorLegacy ? Object.keys(baseQuestions).map(key=>editField(baseQuestions[key],'legacy-'+key,draft.questions[key],'required maxlength="200"')).join('')+
@@ -949,10 +959,7 @@ function renderFormList(){
   const copy=document.createElement('button');
   copy.type='button';copy.className='secondary';copy.textContent=link.searchParams.has('f')?'Copiar link curto':'Copiar link';
   copy.onclick=()=>copyFormLink(link.href);
-  const processes=document.createElement('button');
-  processes.className='secondary';processes.textContent='Botões de processo';
-  processes.onclick=()=>{openFormEditor(id);$('stageEditor')?.scrollIntoView({block:'center'});};
-  actions.append(edit,processes,open,copy,remove);
+  actions.append(edit,open,copy,remove);
   row.append(title,actions);
   container.append(row);
  }
@@ -978,8 +985,6 @@ function openFormEditor(id){
   : 'Ao publicar, este formulário ganha um link próprio.';
  try{
   renderFormEditor(id ? normalizeForm(forms[id]||{}) : structuredClone(defaultConfig));
-  stagesFor(id).forEach(addStageField);
-  $('addStage').onclick=()=>addStageField({id:crypto.randomUUID(),label:''});
   $('formEditor').showModal();
  }catch(error){
   console.error('Falha ao abrir editor:',error);
@@ -994,7 +999,6 @@ $('closeEditor').onclick = ()=>$('formEditor').close();
 $('formEditor').addEventListener('close',()=>{
  if(signedIn && !temporaryAccess){
   renderFormList();
-  switchManagementTab('forms');
   $('formList').showModal();
  }
 });
@@ -1027,8 +1031,6 @@ $('formSettings').onsubmit = async event => {
   draft.rules={other:fields.get('rule-other'),entry:fields.get('rule-entry')};
  }
 
- draft.stages=Array.from($('stageFields').querySelectorAll('input'),input=>({id:input.dataset.stage,label:input.value.trim()}));
- if(draft.stages.some(v=>!v.label)||new Set(draft.stages.map(v=>v.label.toLocaleLowerCase())).size!==draft.stages.length){$('editorMessage').textContent='Preencha um nome diferente para cada processo.';return;}
  draft.extra = extra;
  draft.crmColumns=Array.from($('crmColumnsEditor').querySelectorAll('[data-crm-column]')).map(row=>({key:row.dataset.key,label:row.querySelector('[data-column-label]').value.trim(),enabled:row.querySelector('[data-column-enabled]').checked})).filter(c=>c.label);
  button.disabled = true;
@@ -1542,8 +1544,45 @@ function renderBoard(rows,formId){
  }
 }
 $('boardToggle').onclick=()=>{const show=$('board').hidden;$('board').hidden=!show;$('leadTable').hidden=show;$('boardToggle').setAttribute('aria-pressed',show);$('boardToggle').textContent=show?'Voltar à lista':'Kanban';renderLeads();};
-$('quickShortcut').onclick=async()=>{await showFormList();if($('formList').open)switchManagementTab('messages');};
-$('processShortcut').onclick=async()=>{await showFormList();if($('formList').open)switchManagementTab('forms');};
+$('quickShortcut').onclick=()=>{
+ if(!signedIn||temporaryAccess)return;
+ renderQuickReplies();renderCustomVariables();$('repliesDialog').showModal();
+};
+function displayProcesses(){
+ $('stageFields').replaceChildren();$('processError').textContent='';
+ const id=$('processFormId').value;
+ if(id)stagesFor(id).forEach(addStageField);
+ $('addStage').disabled=$('saveProcesses').disabled=!id;
+}
+$('processShortcut').onclick=async()=>{
+ if(!signedIn||temporaryAccess)return;
+ await loadFormConfig();
+ if(!signedIn||temporaryAccess)return;
+ if(!configAvailable){alert('Não foi possível carregar os processos.');return;}
+ const select=$('processFormId');select.replaceChildren();
+ for(const [id,form] of Object.entries(forms))select.add(new Option(form.title||'Formulário',id));
+ if(forms[$('filterForm').value])select.value=$('filterForm').value;
+ displayProcesses();$('processDialog').showModal();
+};
+$('processFormId').onchange=displayProcesses;
+$('cancelProcess').onclick=()=>$('processDialog').close();
+$('addStage').onclick=()=>addStageField({id:crypto.randomUUID(),label:''});
+$('processForm').onsubmit=async event=>{
+ event.preventDefault();
+ const id=$('processFormId').value;
+ const stages=Array.from($('stageFields').querySelectorAll('input'),field=>({id:field.dataset.stage,label:field.value.trim()}));
+ if(stages.some(s=>!s.label)||new Set(stages.map(s=>s.label.toLocaleLowerCase())).size!==stages.length){$('processError').textContent='Use um nome diferente para cada processo.';return;}
+ $('saveProcesses').disabled=true;
+ try{
+  await loadFormConfig();
+  if(!configAvailable||!forms[id])throw Error('Formulário indisponível.');
+  const form={...forms[id],stages};
+  const result=await adminRequest('form_publish',{id,form});
+  if(!result?.updated)throw Error('A alteração não foi confirmada.');
+  forms[id]=form;renderLeads();$('processDialog').close();
+ }catch(e){$('processError').textContent=e.message;}
+ finally{$('saveProcesses').disabled=false;}
+};
 function renderLeads(){
 
  const formId=$('filterForm').value;
@@ -1741,7 +1780,6 @@ function persistSort(){localStorage.setItem(sortStorage,JSON.stringify(sortRules
 function resetSort(){sortRules=defaultSort();persistSort();}
 function moveSort(i,delta){const j=i+delta;if(j<0||j>=sortRules.length)return;[sortRules[i],sortRules[j]]=[sortRules[j],sortRules[i]];persistSort();}
 function renderSortRules(){const el=$('sortRules');if(!el)return;el.innerHTML=sortRules.map((r,i)=>`<div class="sort-row"><span class="sort-number">${i+1}</span><select aria-label="Critério ${i+1}" onchange="sortRules[${i}].field=this.value;persistSort()">${Object.entries(sortFields).map(([key,label])=>`<option value="${key}" ${r.field===key?'selected':''}>${label}</option>`).join('')}</select><select aria-label="Direção ${i+1}" onchange="sortRules[${i}].direction=this.value;persistSort()"><option value="asc" ${r.direction==='asc'?'selected':''}>Crescente ↑</option><option value="desc" ${r.direction==='desc'?'selected':''}>Decrescente ↓</option></select><button class="secondary small" onclick="moveSort(${i},-1)" title="Subir">↑</button><button class="secondary small" onclick="moveSort(${i},1)" title="Descer">↓</button><button class="danger small" onclick="sortRules.splice(${i},1);persistSort()" title="Remover">×</button></div>`).join('')+`<button class="secondary small" onclick="sortRules.push({field:'created',direction:'desc'});persistSort()">+ Adicionar critério</button>`;}
-function switchManagementTab(tab){$('publishedForms').classList.toggle('hidden',tab!=='forms');$('quickRepliesPanel').classList.toggle('hidden',tab!=='messages');$('tabForms').classList.toggle('active',tab==='forms');$('tabMessages').classList.toggle('active',tab==='messages');$('createFormButton').classList.toggle('hidden',tab!=='forms');if(tab==='messages'){renderQuickReplies();renderCustomVariables();}}
 function renderQuickReplies(){$('quickRepliesList').innerHTML=quickReplies.map((r,i)=>`<div class="reply-item"><strong>${esc(r.title)}</strong><p class="muted">${esc(r.body).slice(0,180)}</p><div class="actions"><button class="secondary small" onclick="editQuickReply(${i})">Editar</button><button class="danger small" onclick="deleteQuickReply(${i})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma resposta rápida cadastrada.</p>';}
 function editQuickReply(i=-1){const r=quickReplies[i]||{title:'',body:''};$('modalRoot').innerHTML=`<h2 id="crmDialogTitle">${i<0?'Nova':'Editar'} resposta rápida</h2><div class="field"><label for="replyTitle">Nome do template</label><input id="replyTitle" maxlength="90" value="${esc(r.title)}" placeholder="Ex.: Primeiro contato"></div><div class="field"><label for="replyBody">Mensagem</label><textarea id="replyBody" rows="8" placeholder="Olá, {nome}!">${esc(r.body)}</textarea></div><p class="hint">Clique em uma variável para inserir no texto:</p><div class="variable-grid" id="replyVariableChips"></div><div class="actions"><button class="primary" onclick="saveQuickReply(${i})">Salvar</button><button class="secondary" onclick="closeModal()">Cancelar</button></div>`;renderReplyChips();$('modalRoot').showModal();$('replyTitle').focus();}
 const variableStorage='crm_custom_message_variables_v1';
