@@ -450,6 +450,32 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
 })();
 
 const $=id=>document.getElementById(id);
+const hasOwn=(obj,key)=>obj!=null && Object.prototype.hasOwnProperty.call(obj,key);
+const cloneData=value=>typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value));
+function makeId(){
+ if(typeof crypto!=='undefined' && typeof crypto.randomUUID==='function') return crypto.randomUUID();
+ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+  const r=Math.random()*16|0;
+  return (c==='x'?r:(r&0x3|0x8)).toString(16);
+ });
+}
+function storageGet(store,key){try{return store.getItem(key);}catch{return null;}}
+function storageSet(store,key,val){try{store.setItem(key,val);}catch{}}
+function storageRemove(store,key){try{store.removeItem(key);}catch{}}
+let memorySessionToken=null;
+function getSessionToken(){
+ const stored=storageGet(typeof sessionStorage!=='undefined'?sessionStorage:null,sessionKey);
+ if(stored) memorySessionToken=stored;
+ return stored || memorySessionToken;
+}
+function setSessionToken(token){
+ memorySessionToken=token;
+ storageSet(typeof sessionStorage!=='undefined'?sessionStorage:null,sessionKey,token);
+}
+function removeSessionToken(){
+ memorySessionToken=null;
+ storageRemove(typeof sessionStorage!=='undefined'?sessionStorage:null,sessionKey);
+}
 // Supabase: chave publishable. A chave secreta/service_role nunca deve ficar neste arquivo.
 const SUPABASE_URL = 'https://yogkvjpzbagpzwseirfw.supabase.co'; // URL do projeto configurada
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_JNBImi0BvCacVcXoMkiU2A_rnyxtSL9';
@@ -467,10 +493,12 @@ let leadPollDelay = 15000;
 let activePage='dashboard';
 let temporaryAccess = false;
 const sessionKey = 'crm_supabase_session_v1';
+let localMigrationDone = false;
 function clearAdminSession(message = ''){
- sessionStorage.removeItem(sessionKey);
+ removeSessionToken();
  signedIn = false;
  temporaryAccess = false;
+ localMigrationDone = false;
  leadLoadVersion++;
  leadsCache = [];
  $('search').value='';
@@ -489,15 +517,16 @@ function clearAdminSession(message = ''){
  $('username').focus();
 }
 async function adminRequest(action, data = {}){
- const token=action==='form_read'||action==='login'?null:sessionStorage.getItem(sessionKey);
+ const token=action==='form_read'||action==='login'?null:getSessionToken();
  const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/crm_admin_v1', {
   method: 'POST',
+  cache: 'no-store',
   headers: {apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type':'application/json'},
   body: JSON.stringify({action, token, data})
  });
  if(!response.ok) throw new Error('Falha ao conectar ao painel. Confira se o SQL foi executado no Supabase.');
  const result = await response.json();
- if(result?.active===false && token && token===sessionStorage.getItem(sessionKey)){
+ if(result?.active===false && token && token===getSessionToken()){
   if(action!=='logout'){
    clearAdminSession('Sua sessão expirou. Entre novamente.');
    if(action!=='session') throw new Error('Sua sessão expirou. Entre novamente.');
@@ -521,7 +550,7 @@ const defaultConfig = {
  rules:{other:'Outro', entry:'Sim'},
  buttonColor:"#00AE9D",backgroundMode:"solid",gradientEnd:"#003641",gradientAngle:135,extendBanner:false,bannerGlow:true
 };
-let config = structuredClone(defaultConfig);
+let config = cloneData(defaultConfig);
 let configAvailable = false;
 let forms = {principal:{}};
 let editingFormId = null;
@@ -564,7 +593,7 @@ function refreshCrmRoleOptions(){
  });
 }
 function addCrmColumnEditor(col={}){
- const key=col.key||'custom_'+crypto.randomUUID().replace(/-/g,'').slice(0,12);
+ const key=col.key||'custom_'+makeId().replace(/-/g,'').slice(0,12);
  const row=document.createElement('div');row.dataset.crmColumn='';row.dataset.key=key;
  row.dataset.enabled=col.enabled===false?'false':'true';
  row.className='crm-column-row';
@@ -586,9 +615,13 @@ function getLeadColumnValue(lead,col){
 }
 function updateFormFilter(){
  const filter=$('filterForm'), selected=filter.value;
+ const entries=Object.entries(forms||{}).map(([id,form])=>[id,form.title || defaultConfig.title]);
+ const key=JSON.stringify(entries);
+ if(filter.dataset.optionsKey===key)return;
+ filter.dataset.optionsKey=key;
  filter.replaceChildren(new Option('Todos os formulários',''));
- for(const [id,form] of Object.entries(forms)) filter.add(new Option(form.title || defaultConfig.title,id));
- if(Object.hasOwn(forms,selected)) filter.value=selected;
+ for(const [id,label] of entries) filter.add(new Option(label,id));
+ if(hasOwn(forms,selected)) filter.value=selected;
 }
 function normalizeQuestionLabel(label){
  return String(label||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -653,7 +686,14 @@ async function copyFormLink(url){
  catch{prompt('Copie o link do formulário:',url);}
 }
 
-async function loadFormConfig(){
+let formPublishQueue = Promise.resolve();
+function enqueueFormPublish(task){
+ const run = formPublishQueue.then(task, task);
+ formPublishQueue = run.catch(()=>{});
+ return run;
+}
+
+async function loadFormConfig(options = {}){
  try{
   const saved = await adminRequest('form_read');
   if(!saved || typeof saved!=='object' || Array.isArray(saved)) throw new Error('Configuração inválida.');
@@ -662,6 +702,9 @@ async function loadFormConfig(){
   configAvailable = true;
   updateFormFilter();
   refreshImportFormSelect();
+  if(signedIn && !temporaryAccess && !options.skipApplySettings){
+   applyRemoteCrmSettings(readRemoteCrmSettings(forms));
+  }
  }catch{
   configAvailable = false;
  }
@@ -750,7 +793,7 @@ function addQuestionEditor(question = {}){
  const id = ++extraEditorId;
  const block = document.createElement('fieldset');
  block.style.margin = '12px 0';
- block.dataset.key = question.id || 'question-'+crypto.randomUUID();
+ block.dataset.key = question.id || 'question-'+makeId();
  block.pendingField = question.field;
  block.routes = new Map((question.routes ?? []).map(route=>[route.answer,route.target]));
  block.innerHTML = '<legend>Pergunta</legend>'+
@@ -975,7 +1018,7 @@ async function showFormList(){
 }
 
 function openFormEditor(id){
- editingFormId = id ?? crypto.randomUUID();
+ editingFormId = id ?? makeId();
  editorLegacy = !!id && !forms[id]?.custom;
  $('formSettings').querySelector('[type="submit"]').disabled=false;
  $('formList').close();
@@ -985,7 +1028,7 @@ function openFormEditor(id){
   ? 'Ao publicar, o formulário continua no mesmo link.'
   : 'Ao publicar, este formulário ganha um link próprio.';
  try{
-  renderFormEditor(id ? normalizeForm(forms[id]||{}) : structuredClone(defaultConfig));
+  renderFormEditor(id ? normalizeForm(forms[id]||{}) : cloneData(defaultConfig));
   $('formEditor').showModal();
  }catch(error){
   console.error('Falha ao abrir editor:',error);
@@ -1036,10 +1079,18 @@ $('formSettings').onsubmit = async event => {
  draft.crmColumns=Array.from($('crmColumnsEditor').querySelectorAll('[data-crm-column]')).map(row=>({key:row.dataset.key,label:row.querySelector('[data-column-label]').value.trim(),enabled:row.querySelector('[data-column-enabled]').checked})).filter(c=>c.label);
  button.disabled = true;
  try{
-  const id = editingFormId;
-  const result = await adminRequest('form_publish',{id,form:draft});
-  if(!result.updated) throw new Error('A publicação não foi confirmada.');
-  forms[id] = draft;
+  await enqueueFormPublish(async ()=>{
+   const id = editingFormId;
+   await loadFormConfig({skipApplySettings:true});
+   const existing = forms[id] || {};
+   if(existing.stages) draft.stages = existing.stages;
+   if(existing.stageFlowVersion) draft.stageFlowVersion = existing.stageFlowVersion;
+   if(existing.leadStages) draft.leadStages = existing.leadStages;
+   if(existing.crmSettings) draft.crmSettings = existing.crmSettings;
+   const result = await adminRequest('form_publish',{id,form:draft});
+   if(!result.updated) throw new Error('A publicação não foi confirmada.');
+   forms[id] = draft;
+  });
   updateFormFilter();
   refreshImportFormSelect();
   config = normalizeForm(forms.principal || {});
@@ -1073,6 +1124,10 @@ async function loadLeads(){
  leadPollDelay=15000;
  nextLeadPoll=Date.now()+leadPollDelay;
  renderLeads();
+ if(!localMigrationDone){
+  localMigrationDone = true;
+  await migrateLocalDataToSupabase();
+ }
  }catch(error){
   if(version!==leadLoadVersion || !signedIn)return;
   $('leadLoadStatus').textContent='Não foi possível atualizar os leads. '+error.message;
@@ -1105,7 +1160,7 @@ accessForm.addEventListener('submit', async event => {
    newPassword:$('newPassword').value
   });
   if(result?.updated !== true) throw new Error('O servidor não confirmou a alteração.');
-  sessionStorage.removeItem(sessionKey);
+  removeSessionToken();
   location.replace('?admin');
  }catch(error){
   $('accessError').textContent = error.message;
@@ -1133,12 +1188,12 @@ $('loginForm').addEventListener('submit',async e=>{
  try{
  const session = await adminRequest('login', {username:$('username').value.trim(), password:$('password').value});
  if(typeof session?.token!=='string' || !session.token) throw new Error('O servidor não confirmou o acesso.');
- sessionStorage.setItem(sessionKey, session.token);
+ setSessionToken(session.token);
  await enterDashboard(session);
  }catch(err){$('loginError').textContent=err.message;}finally{button.disabled=false;}
 });
 async function logout(){
- const token=sessionStorage.getItem(sessionKey);
+ const token=getSessionToken();
  try{
   if(token) await adminRequest('logout');
   clearAdminSession();
@@ -1155,12 +1210,12 @@ if(isPublicFormLink){
  $('formPage').classList.remove('hidden');
  $('formPage').textContent = 'Carregando formulário…';
  loadFormConfig().then(()=>{
-  if(configAvailable && publicFormId !== null && Object.hasOwn(forms,publicFormId || 'principal')){
+  if(configAvailable && publicFormId !== null && hasOwn(forms,publicFormId || 'principal')){
    if(publicFormId===seguroFormId){
     const url=new URL(location.href);
     url.searchParams.delete('form');
     url.searchParams.set('f','cotacao');
-    if(url.href!==location.href) history.replaceState(history.state,'',url);
+    if(url.href!==location.href) history.replaceState(history.state,'',url.href);
    }
    showLeadForm();
   }
@@ -1169,7 +1224,7 @@ if(isPublicFormLink){
    : 'Não foi possível carregar o formulário. Atualize a página e tente novamente.';
  });
 }else{
- if(sessionStorage.getItem(sessionKey)) adminRequest('session').then(session=>session.active?enterDashboard(session):undefined)
+ if(getSessionToken()) adminRequest('session').then(session=>session.active?enterDashboard(session):undefined)
   .catch(error=>{$('loginError').textContent=error.message;});
 }
 function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden');$('formPage').classList.remove('hidden');$('formPage').innerHTML=`
@@ -1245,7 +1300,7 @@ function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden')
   const link = document.createElement('a');
   link.href = config.cover;
   if(link.protocol === 'https:'){
-   cover.style.backgroundImage = 'linear-gradient(#101810b3,#101810e6),url("'+encodeURI(link.href).replaceAll('"','%22')+'")';
+   cover.style.backgroundImage = 'linear-gradient(#101810b3,#101810e6),url("'+encodeURI(link.href).replace(/"/g,'%22')+'")';
    cover.style.backgroundSize = 'cover';
    cover.style.backgroundPosition = 'center';
   }
@@ -1429,7 +1484,7 @@ function moneyNumber(value){
  const text=String(value??'').trim().replace(/^R\$\s*/i,'');
  if(!text) return null;
  let normalized;
- if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text)) normalized=text.replaceAll('.','').replace(',','.');
+ if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(text)) normalized=text.replace(/\./g,'').replace(',','.');
  else if(/^\d+([.,]\d+)?$/.test(text)) normalized=text.replace(',','.');
  else return null;
  const number=Number(normalized);
@@ -1546,18 +1601,55 @@ function registeredFields(l){
  fields.push(...answers.map(a=>detail(a.question,a.answer)));
  return fields.join('')||'<span class="muted">Nenhuma resposta do formulário registrada.</span>';
 }
+function validLeadStages(form){
+ const map=form?.leadStages;
+ return map && typeof map==='object' && !Array.isArray(map) ? map : {};
+}
 function stageKey(l){return 'crm:processo:'+l.formId+':'+l.id;}
 function currentStage(l){
- const stored=localStorage.getItem(stageKey(l));
- return stagesFor(l.formId).some(s=>s.id===stored)?stored:l.status;
+ const stages=stagesFor(l.formId);
+ const form=forms[l.formId];
+ if(form && typeof form.leadStages==='object' && form.leadStages!==null && !Array.isArray(form.leadStages)){
+  const remote=form.leadStages[l.id];
+  return typeof remote==='string' && stages.some(s=>s.id===remote) ? remote : l.status;
+ }
+ const stored=storageGet(typeof localStorage!=='undefined'?localStorage:null,stageKey(l));
+ return stages.some(s=>s.id===stored)?stored:l.status;
 }
 async function moveStage(l,id,inDetails=false){
  if(!stagesFor(l.formId).some(s=>s.id===id))return;
  try{
   const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
-  if(Object.hasOwn(db,id)){
-   await adminRequest('status',{id:l.id,status:db[id]});l.status=id;localStorage.removeItem(stageKey(l));await loadLeads();
-  }else localStorage.setItem(stageKey(l),id);
+  await enqueueFormPublish(async ()=>{
+   if(hasOwn(db,id)){
+    await adminRequest('status',{id:l.id,status:db[id]});
+    l.status=id;
+    storageRemove(typeof localStorage!=='undefined'?localStorage:null,stageKey(l));
+    if(hasOwn(forms,l.formId)){
+     await loadFormConfig({skipApplySettings:true});
+     const currentMap=validLeadStages(forms[l.formId]);
+     if(hasOwn(currentMap,l.id)){
+      const nextMap={...currentMap};
+      delete nextMap[l.id];
+      const updatedForm={...forms[l.formId],leadStages:nextMap};
+      const res=await adminRequest('form_publish',{id:l.formId,form:updatedForm});
+      if(!res?.updated)throw Error('A atualização da etapa não foi confirmada.');
+      forms[l.formId]=updatedForm;
+     }
+    }
+    await loadLeads();
+   }else if(hasOwn(forms,l.formId)){
+    await loadFormConfig({skipApplySettings:true});
+    const nextMap={...validLeadStages(forms[l.formId]),[l.id]:id};
+    const updatedForm={...forms[l.formId],leadStages:nextMap};
+    const res=await adminRequest('form_publish',{id:l.formId,form:updatedForm});
+    if(!res?.updated)throw Error('A atualização da etapa não foi confirmada.');
+    forms[l.formId]=updatedForm;
+    storageRemove(typeof localStorage!=='undefined'?localStorage:null,stageKey(l));
+   }else{
+    storageSet(typeof localStorage!=='undefined'?localStorage:null,stageKey(l),id);
+   }
+  });
   renderLeads();if(inDetails)showDetails(l.id);
  }catch(e){alert('Não foi possível mover o lead: '+e.message);}
 }
@@ -1584,7 +1676,9 @@ function renderBoard(rows,formId){
  }
 }
 $('boardToggle').onclick=()=>{const show=$('board').hidden;$('board').hidden=!show;$('leadTable').hidden=show;$('boardToggle').setAttribute('aria-pressed',show);$('boardToggle').textContent=show?'Voltar à lista':'Kanban';renderLeads();};
-$('quickShortcut').onclick=()=>{
+$('quickShortcut').onclick=async()=>{
+ if(!signedIn||temporaryAccess)return;
+ await loadFormConfig();
  if(!signedIn||temporaryAccess)return;
  renderQuickReplies();renderCustomVariables();$('repliesDialog').showModal();
 };
@@ -1606,7 +1700,7 @@ $('processShortcut').onclick=async()=>{
 };
 $('processFormId').onchange=displayProcesses;
 $('cancelProcess').onclick=()=>$('processDialog').close();
-$('addStage').onclick=()=>addStageField({id:crypto.randomUUID(),label:''});
+$('addStage').onclick=()=>addStageField({id:makeId(),label:''});
 $('processForm').onsubmit=async event=>{
  event.preventDefault();
  const id=$('processFormId').value;
@@ -1614,12 +1708,15 @@ $('processForm').onsubmit=async event=>{
  if(stages.some(s=>!s.label)||new Set(stages.map(s=>s.label.toLocaleLowerCase())).size!==stages.length){$('processError').textContent='Use um nome diferente para cada processo.';return;}
  $('saveProcesses').disabled=true;
  try{
-  await loadFormConfig();
-  if(!configAvailable||!forms[id])throw Error('Formulário indisponível.');
-  const form={...forms[id],stages,stageFlowVersion:1};
-  const result=await adminRequest('form_publish',{id,form});
-  if(!result?.updated)throw Error('A alteração não foi confirmada.');
-  forms[id]=form;renderLeads();$('processDialog').close();
+  await enqueueFormPublish(async ()=>{
+   await loadFormConfig({skipApplySettings:true});
+   if(!configAvailable||!forms[id])throw Error('Formulário indisponível.');
+   const form={...forms[id],stages,stageFlowVersion:1};
+   const result=await adminRequest('form_publish',{id,form});
+   if(!result?.updated)throw Error('A alteração não foi confirmada.');
+   forms[id]=form;
+  });
+  renderLeads();$('processDialog').close();
  }catch(e){$('processError').textContent=e.message;}
  finally{$('saveProcesses').disabled=false;}
 };
@@ -1791,9 +1888,18 @@ async function deleteForm(id){
  const title=forms[id]?.title||'este formulário';
  if(!confirm('Excluir definitivamente "'+title+'"? O link deixará de funcionar. Os leads já recebidos serão preservados.'))return;
  try{
-  const result=await adminRequest('form_delete',{id});
-  if(result?.updated!==true && result?.deleted!==true)throw new Error('O servidor não confirmou a exclusão. A função crm_admin_v1 precisa aceitar form_delete.');
-  delete forms[id];updateFormFilter();refreshImportFormSelect();renderFormList();await loadLeads();
+  await enqueueFormPublish(async ()=>{
+   const fallbackId=Object.keys(forms).find(key=>key!==id);
+   if(forms[id]?.crmSettings && fallbackId){
+    const fallbackForm={...forms[fallbackId],crmSettings:forms[id].crmSettings};
+    const transfer=await adminRequest('form_publish',{id:fallbackId,form:fallbackForm});
+    if(transfer?.updated) forms[fallbackId]=fallbackForm;
+   }
+   const result=await adminRequest('form_delete',{id});
+   if(result?.updated!==true && result?.deleted!==true)throw new Error('O servidor não confirmou a exclusão. A função crm_admin_v1 precisa aceitar form_delete.');
+   delete forms[id];
+  });
+  updateFormFilter();refreshImportFormSelect();renderFormList();await loadLeads();
  }catch(error){alert('Não foi possível excluir o formulário: '+error.message+(error.message==='Operação inválida.'?'\n\nA função SQL crm_admin_v1 precisa ser atualizada no Supabase.':''));}
 }
 async function deleteLead(id){
@@ -1802,14 +1908,28 @@ async function deleteLead(id){
  try{
   const result=await adminRequest('lead_delete',{id});
   if(result?.updated!==true && result?.deleted!==true)throw new Error('O servidor não confirmou a exclusão. Atualize a função crm_admin_v1 no Supabase para aceitar lead_delete.');
+  try{
+   await enqueueFormPublish(async ()=>{
+    if(hasOwn(forms,lead.formId) && hasOwn(validLeadStages(forms[lead.formId]),lead.id)){
+     const nextMap={...validLeadStages(forms[lead.formId])};
+     delete nextMap[lead.id];
+     const updatedForm={...forms[lead.formId],leadStages:nextMap};
+     const res=await adminRequest('form_publish',{id:lead.formId,form:updatedForm});
+     if(res?.updated) forms[lead.formId]=updatedForm;
+    }
+   });
+  }catch{}
   closeModal();await loadLeads();
  }catch(error){alert('Não foi possível excluir o lead: '+error.message);}
 }
 const replyStorage='crm_quick_replies_v2';
 const sortStorage='crm_sort_rules_v2';
+const variableStorage='crm_custom_message_variables_v1';
 function readStoredList(key, fallback, valid){
  try{
-  const value=JSON.parse(localStorage.getItem(key));
+  const raw=storageGet(typeof localStorage!=='undefined'?localStorage:null,key);
+  if(!raw) return fallback;
+  const value=JSON.parse(raw);
   if(Array.isArray(value))return value.filter(valid);
  }catch{}
  return fallback;
@@ -1817,28 +1937,176 @@ function readStoredList(key, fallback, valid){
 function defaultSort(){
  return [{field:'urgency',direction:'asc'},{field:'asset',direction:'asc'},{field:'created',direction:'desc'}];
 }
-let quickReplies=readStoredList(replyStorage,[],item=>typeof item?.title==='string' && typeof item.body==='string');
 const sortFields={urgency:'Urgência',asset:'Bem desejado',intent:'Interesse',name:'Nome do lead',status:'Status',value:'Valor do bem',entry:'Valor da entrada',created:'Data de cadastro'};
-let sortRules=readStoredList(sortStorage,defaultSort(),item=>item && Object.hasOwn(sortFields,item.field) && ['asc','desc'].includes(item.direction));
+const isValidQuickReply=item=>typeof item?.title==='string' && typeof item.body==='string';
+const isValidCustomVariable=item=>typeof item?.key==='string' && typeof item.value==='string';
+const isValidSortRule=item=>item && hasOwn(sortFields,item.field) && ['asc','desc'].includes(item.direction);
+let quickReplies=readStoredList(replyStorage,[],isValidQuickReply);
+let sortRules=readStoredList(sortStorage,defaultSort(),isValidSortRule);
+let customVariables=readStoredList(variableStorage,[],isValidCustomVariable);
+let lastRemoteSettingsAt=0;
+let lastAppliedSettingsAt=0;
+let pendingSettingsSaves=0;
+let variableSyncTimer=null;
+function readRemoteCrmSettings(allForms){
+ let latest=null;
+ for(const form of Object.values(allForms||{})){
+  const s=form?.crmSettings;
+  if(s && typeof s==='object' && !Array.isArray(s)){
+   const ts=Number(s.updatedAt)||0;
+   if(!latest || ts>(Number(latest.updatedAt)||0)) latest=s;
+  }
+ }
+ return latest;
+}
+function applyRemoteCrmSettings(settings){
+ if(!signedIn || temporaryAccess || !settings) return;
+ const ts=Number(settings.updatedAt)||0;
+ if(ts>lastRemoteSettingsAt) lastRemoteSettingsAt=ts;
+ if(pendingSettingsSaves>0 || variableSyncTimer!==null) return;
+ if(ts && ts<=lastAppliedSettingsAt) return;
+ if(Array.isArray(settings.quickReplies)){
+  quickReplies=settings.quickReplies.filter(isValidQuickReply);
+  storageSet(typeof localStorage!=='undefined'?localStorage:null,replyStorage,JSON.stringify(quickReplies));
+ }
+ if(Array.isArray(settings.customVariables)){
+  customVariables=settings.customVariables.filter(isValidCustomVariable);
+  storageSet(typeof localStorage!=='undefined'?localStorage:null,variableStorage,JSON.stringify(customVariables));
+ }
+ if(Array.isArray(settings.sortRules)){
+  const validRules=settings.sortRules.filter(isValidSortRule);
+  sortRules=validRules.length?validRules:defaultSort();
+  storageSet(typeof localStorage!=='undefined'?localStorage:null,sortStorage,JSON.stringify(sortRules));
+ }
+ lastAppliedSettingsAt=ts||Date.now();
+ renderSortRules();
+ if($('repliesDialog')?.open){
+  renderQuickReplies();
+  const activeEl=document.activeElement;
+  if(!activeEl || !($('customVariablesList')?.contains(activeEl) && activeEl.tagName==='INPUT')){
+   renderCustomVariables();
+  }
+ }
+ const templateSelect=$('leadMessageTemplate');
+ if(templateSelect){
+  const previous=templateSelect.value;
+  populateLeadMessages();
+  if(previous!=='' && templateSelect.querySelector('option[value="'+previous+'"]')){
+   templateSelect.value=previous;
+  }
+ }
+}
+async function syncCrmSettingsToSupabase(){
+ if(!signedIn || temporaryAccess) return;
+ pendingSettingsSaves++;
+ try{
+  await enqueueFormPublish(async ()=>{
+   await loadFormConfig({skipApplySettings:true});
+   if(!configAvailable) return;
+   const formIds=Object.keys(forms||{});
+   if(!formIds.length) return;
+   const targetId=formIds.find(id=>forms[id]?.crmSettings) || formIds[0];
+   const remoteTs=Number(readRemoteCrmSettings(forms)?.updatedAt)||0;
+   const updatedAt=Math.max(Date.now(),lastRemoteSettingsAt+1,remoteTs+1);
+   const payload={
+    updatedAt,
+    quickReplies:cloneData(quickReplies),
+    customVariables:cloneData(customVariables),
+    sortRules:cloneData(sortRules)
+   };
+   const updatedForm={...forms[targetId],crmSettings:payload};
+   const res=await adminRequest('form_publish',{id:targetId,form:updatedForm});
+   if(!res?.updated) throw Error('A sincronização das configurações não foi confirmada.');
+   forms[targetId]=updatedForm;
+   lastRemoteSettingsAt=updatedAt;
+   lastAppliedSettingsAt=updatedAt;
+  });
+ }catch(error){
+  if($('leadLoadStatus')) $('leadLoadStatus').textContent='Alteração salva neste navegador, mas falhou ao sincronizar: '+error.message;
+ }finally{
+  pendingSettingsSaves=Math.max(0,pendingSettingsSaves-1);
+ }
+}
+async function migrateLocalDataToSupabase(){
+ if(!signedIn || temporaryAccess || !configAvailable) return;
+ try{
+  const remoteSettings=readRemoteCrmSettings(forms);
+  const localStore=typeof localStorage!=='undefined'?localStorage:null;
+  const hasLocalSettings=quickReplies.length>0 || customVariables.length>0 || storageGet(localStore,sortStorage)!==null;
+  if(!remoteSettings && Object.keys(forms||{}).length>0 && hasLocalSettings){
+   await syncCrmSettingsToSupabase();
+  }
+  const byForm=new Map();
+  const staleKeysToRemove=[];
+  const dbStages={new:1,responded:1,closed:1};
+  for(const lead of leadsCache){
+   const key=stageKey(lead);
+   const stored=storageGet(localStore,key);
+   if(!stored) continue;
+   if(!hasOwn(forms,lead.formId)) continue;
+   const form=forms[lead.formId];
+   const remoteMap=validLeadStages(form);
+   const validStage=stagesFor(lead.formId).some(s=>s.id===stored);
+   if(hasOwn(remoteMap,lead.id) || hasOwn(dbStages,stored) || !validStage){
+    staleKeysToRemove.push(key);
+    continue;
+   }
+   if(!byForm.has(lead.formId)) byForm.set(lead.formId,{additions:{},keys:[]});
+   const entry=byForm.get(lead.formId);
+   entry.additions[lead.id]=stored;
+   entry.keys.push(key);
+  }
+  for(const key of staleKeysToRemove) storageRemove(localStore,key);
+  let migratedStages=false;
+  if(byForm.size>0){
+   await enqueueFormPublish(async ()=>{
+    await loadFormConfig({skipApplySettings:true});
+    for(const [formId,{additions,keys}] of byForm.entries()){
+     if(!hasOwn(forms,formId)) continue;
+     const existingMap=validLeadStages(forms[formId]);
+     const merged={...existingMap};
+     let changed=false;
+     for(const [leadId,stageId] of Object.entries(additions)){
+      if(!hasOwn(merged,leadId)){
+       merged[leadId]=stageId;
+       changed=true;
+      }
+     }
+     if(!changed){
+      for(const key of keys) storageRemove(localStore,key);
+     }else{
+      const updatedForm={...forms[formId],leadStages:merged};
+      const res=await adminRequest('form_publish',{id:formId,form:updatedForm});
+      if(res?.updated){
+       forms[formId]=updatedForm;
+       migratedStages=true;
+       for(const key of keys) storageRemove(localStore,key);
+      }
+     }
+    }
+   });
+  }
+  if(migratedStages) renderLeads();
+ }catch{}
+}
 function compareLeads(a,b){for(const rule of sortRules){let av=a[rule.field],bv=b[rule.field];if(rule.field==='created'){av=new Date(av).getTime();bv=new Date(bv).getTime();}if(['value','entry','created'].includes(rule.field)){av=Number(av)||0;bv=Number(bv)||0;}else{av=String(av||'').toLocaleLowerCase('pt-BR');bv=String(bv||'').toLocaleLowerCase('pt-BR');}const diff=typeof av==='number'?av-bv:av.localeCompare(bv,'pt-BR',{numeric:true});if(diff)return rule.direction==='desc'?-diff:diff;}return new Date(b.created)-new Date(a.created);}
-function persistSort(){localStorage.setItem(sortStorage,JSON.stringify(sortRules));renderSortRules();renderLeads();}
+function persistSort(){storageSet(typeof localStorage!=='undefined'?localStorage:null,sortStorage,JSON.stringify(sortRules));renderSortRules();renderLeads();syncCrmSettingsToSupabase();}
 function resetSort(){sortRules=defaultSort();persistSort();}
 function moveSort(i,delta){const j=i+delta;if(j<0||j>=sortRules.length)return;[sortRules[i],sortRules[j]]=[sortRules[j],sortRules[i]];persistSort();}
 function renderSortRules(){const el=$('sortRules');if(!el)return;el.innerHTML=sortRules.map((r,i)=>`<div class="sort-row"><span class="sort-number">${i+1}</span><select aria-label="Critério ${i+1}" onchange="sortRules[${i}].field=this.value;persistSort()">${Object.entries(sortFields).map(([key,label])=>`<option value="${key}" ${r.field===key?'selected':''}>${label}</option>`).join('')}</select><select aria-label="Direção ${i+1}" onchange="sortRules[${i}].direction=this.value;persistSort()"><option value="asc" ${r.direction==='asc'?'selected':''}>Crescente ↑</option><option value="desc" ${r.direction==='desc'?'selected':''}>Decrescente ↓</option></select><button class="secondary small" onclick="moveSort(${i},-1)" title="Subir">↑</button><button class="secondary small" onclick="moveSort(${i},1)" title="Descer">↓</button><button class="danger small" onclick="sortRules.splice(${i},1);persistSort()" title="Remover">×</button></div>`).join('')+`<button class="secondary small" onclick="sortRules.push({field:'created',direction:'desc'});persistSort()">+ Adicionar critério</button>`;}
 function renderQuickReplies(){$('quickRepliesList').innerHTML=quickReplies.map((r,i)=>`<div class="reply-item"><strong>${esc(r.title)}</strong><p class="muted">${esc(r.body).slice(0,180)}</p><div class="actions"><button class="secondary small" onclick="editQuickReply(${i})">Editar</button><button class="danger small" onclick="deleteQuickReply(${i})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma resposta rápida cadastrada.</p>';}
 function editQuickReply(i=-1){const r=quickReplies[i]||{title:'',body:''};$('modalRoot').innerHTML=`<h2 id="crmDialogTitle">${i<0?'Nova':'Editar'} resposta rápida</h2><div class="field"><label for="replyTitle">Nome do template</label><input id="replyTitle" maxlength="90" value="${esc(r.title)}" placeholder="Ex.: Primeiro contato"></div><div class="field"><label for="replyBody">Mensagem</label><textarea id="replyBody" rows="8" placeholder="Olá, {nome}!">${esc(r.body)}</textarea></div><p class="hint">Clique em uma variável para inserir no texto:</p><div class="variable-grid" id="replyVariableChips"></div><div class="actions"><button class="primary" onclick="saveQuickReply(${i})">Salvar</button><button class="secondary" onclick="closeModal()">Cancelar</button></div>`;renderReplyChips();$('modalRoot').showModal();$('replyTitle').focus();}
-const variableStorage='crm_custom_message_variables_v1';
-let customVariables=readStoredList(variableStorage,[],item=>typeof item?.key==='string' && typeof item.value==='string');
-function persistVariables(){localStorage.setItem(variableStorage,JSON.stringify(customVariables));renderCustomVariables();}
+function persistVariables(){if(variableSyncTimer!==null){clearTimeout(variableSyncTimer);variableSyncTimer=null;}storageSet(typeof localStorage!=='undefined'?localStorage:null,variableStorage,JSON.stringify(customVariables));renderCustomVariables();syncCrmSettingsToSupabase();}
 function addReplyVariable(){customVariables.push({key:'',value:''});renderCustomVariables();}
-function updateReplyVariable(i,field,value){customVariables[i][field]=value.trim();localStorage.setItem(variableStorage,JSON.stringify(customVariables));}
+function updateReplyVariable(i,field,value){customVariables[i][field]=value.trim();storageSet(typeof localStorage!=='undefined'?localStorage:null,variableStorage,JSON.stringify(customVariables));if(variableSyncTimer!==null)clearTimeout(variableSyncTimer);variableSyncTimer=setTimeout(()=>{variableSyncTimer=null;syncCrmSettingsToSupabase();},600);}
+$('repliesDialog').addEventListener('close',()=>{if(variableSyncTimer!==null){clearTimeout(variableSyncTimer);variableSyncTimer=null;syncCrmSettingsToSupabase();}});
 function removeReplyVariable(i){customVariables.splice(i,1);persistVariables();}
 function renderCustomVariables(){const root=$('customVariablesList');if(!root)return;root.innerHTML=customVariables.map((v,i)=>`<div class="variable-row"><input aria-label="Nome da variável" placeholder="Nome: consultor" value="${esc(v.key)}" oninput="updateReplyVariable(${i},'key',this.value)"><input aria-label="Valor ou campo" placeholder="Valor ou campo: nome" value="${esc(v.value)}" oninput="updateReplyVariable(${i},'value',this.value)"><button class="danger small" onclick="removeReplyVariable(${i})">Excluir</button></div>`).join('');}
 function renderReplyChips(){const keys=['nome','bem','valor','urgencia','interesse',...customVariables.map(v=>v.key).filter(v=>/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v))];$('replyVariableChips').innerHTML=[...new Set(keys)].map(k=>`<button type="button" class="variable-chip" onclick="insertReplyVariable('${k}')">{${k}}</button>`).join('');}
 function insertReplyVariable(key){const el=$('replyBody');const start=el.selectionStart,end=el.selectionEnd;el.setRangeText('{'+key+'}',start,end,'end');el.focus();}
-function saveQuickReply(i){const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body){alert('Preencha o nome e a mensagem.');return;}if(i<0)quickReplies.push({title,body});else quickReplies[i]={title,body};localStorage.setItem(replyStorage,JSON.stringify(quickReplies));closeModal();renderQuickReplies();}
-function deleteQuickReply(i){if(!confirm('Excluir esta resposta rápida?'))return;quickReplies.splice(i,1);localStorage.setItem(replyStorage,JSON.stringify(quickReplies));renderQuickReplies();}
-function formatReply(body,l){const standard={nome:(l.name||'').split(' ')[0],bem:l.asset||'',valor:money(l.value),urgencia:l.urgency||'',interesse:l.intent||''};const vars=Object.assign(Object.create(null),standard);for(const v of customVariables){if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v.key))continue;const field=String(v.value||'').trim();const answer=(l.answers||[]).find(a=>normalizeQuestionLabel(a.question)===normalizeQuestionLabel(field)||a.role===field);vars[v.key.toLowerCase()]=(Object.hasOwn(standard,field.toLowerCase())?standard[field.toLowerCase()]:undefined)??(Object.hasOwn(l,field)?l[field]:undefined)??answer?.answer??field;}return body.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g,(match,key)=>Object.hasOwn(vars,key.toLowerCase())?String(vars[key.toLowerCase()]??''):match);}
+function saveQuickReply(i){const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body){alert('Preencha o nome e a mensagem.');return;}if(i<0)quickReplies.push({title,body});else quickReplies[i]={title,body};storageSet(typeof localStorage!=='undefined'?localStorage:null,replyStorage,JSON.stringify(quickReplies));closeModal();renderQuickReplies();syncCrmSettingsToSupabase();}
+function deleteQuickReply(i){if(!confirm('Excluir esta resposta rápida?'))return;quickReplies.splice(i,1);storageSet(typeof localStorage!=='undefined'?localStorage:null,replyStorage,JSON.stringify(quickReplies));renderQuickReplies();syncCrmSettingsToSupabase();}
+function formatReply(body,l){const standard={nome:(l.name||'').split(' ')[0],bem:l.asset||'',valor:money(l.value),urgencia:l.urgency||'',interesse:l.intent||''};const vars=Object.assign(Object.create(null),standard);for(const v of customVariables){if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v.key))continue;const field=String(v.value||'').trim();const answer=(l.answers||[]).find(a=>normalizeQuestionLabel(a.question)===normalizeQuestionLabel(field)||a.role===field);vars[v.key.toLowerCase()]=(hasOwn(standard,field.toLowerCase())?standard[field.toLowerCase()]:undefined)??(hasOwn(l,field)?l[field]:undefined)??answer?.answer??field;}return body.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g,(match,key)=>hasOwn(vars,key.toLowerCase())?String(vars[key.toLowerCase()]??''):match);}
 function populateLeadMessages(){const sel=$('leadMessageTemplate');if(!sel)return;sel.innerHTML='<option value="">Selecione uma resposta rápida (opcional)</option>'+quickReplies.map((r,i)=>`<option value="${i}">${esc(r.title)}</option>`).join('');}
 function selectedMessage(l){const sel=$('leadMessageTemplate');const index=sel?.value;if(index!==undefined&&index!==''&&quickReplies[Number(index)])return formatReply(quickReplies[Number(index)].body,l);return '';}
 function updateLeadMessage(id){
@@ -1852,10 +2120,14 @@ function updateLeadMessage(id){
 const excelColumns=['Nome','DDD','Telefone','Bem desejado','Valor do bem','Valor da entrada','Urgência','Conhece consórcio','Interesse'];
 function refreshImportFormSelect(){
  const sel=$('importTargetForm');if(!sel)return;
+ const entries=Object.entries(forms||{}).map(([id,form])=>[id,(form?.title|| (id==='principal'?'Principal':id))+' — '+id]);
+ const key=JSON.stringify(entries);
+ if(sel.dataset.optionsKey===key)return;
+ sel.dataset.optionsKey=key;
  const previous=sel.value;
  sel.replaceChildren(new Option('Selecione um formulário',''));
- for(const [id,form] of Object.entries(forms||{}))sel.add(new Option((form?.title|| (id==='principal'?'Principal':id))+' — '+id,id));
- if(Object.hasOwn(forms,previous))sel.value=previous;
+ for(const [id,label] of entries)sel.add(new Option(label,id));
+ if(hasOwn(forms,previous))sel.value=previous;
 }
 function downloadLeadTemplate(){if(typeof XLSX==='undefined'){alert('Biblioteca Excel indisponível. Verifique sua conexão.');return;}const example=['Maria Silva','31','999999999','Automóvel',50000,5000,'Compra planejada','Sim','Quero contratar'];const ws=XLSX.utils.aoa_to_sheet([excelColumns,example]);ws['!cols']=excelColumns.map(x=>({wch:Math.max(x.length+4,18)}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');XLSX.writeFile(wb,'modelo_importacao_leads.xlsx');}
 function chooseLeadExcel(){
@@ -1874,12 +2146,12 @@ async function importLeadExcel(input){
  if(!file || button.disabled)return;
  const targetForm=selector.value;
  const targetLabel=selector.selectedOptions[0]?.textContent || targetForm;
- const sessionToken=sessionStorage.getItem(sessionKey);
+ const sessionToken=getSessionToken();
  button.disabled=true;selector.disabled=true;
  status.textContent='Lendo planilha...';
  try{
   if(!signedIn || temporaryAccess || !sessionToken)throw Error('Entre no painel para importar leads.');
-  if(!targetForm || !configAvailable || !Object.hasOwn(forms,targetForm))throw Error('Selecione um formulário de destino antes de importar.');
+  if(!targetForm || !configAvailable || !hasOwn(forms,targetForm))throw Error('Selecione um formulário de destino antes de importar.');
   if(typeof XLSX==='undefined')throw Error('Biblioteca Excel indisponível. Verifique a conexão.');
   const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});
   const sheet=workbook.Sheets[workbook.SheetNames[0]];
@@ -1925,7 +2197,7 @@ async function importLeadExcel(input){
   }
   let done=0, rejected=0, unconfirmed=0, firstError='';
   for(const lead of normalized){
-   if(!signedIn || sessionStorage.getItem(sessionKey)!==sessionToken)break;
+   if(!signedIn || getSessionToken()!==sessionToken)break;
    try{
     const response=await fetch(supabaseEndpoint(),{method:'POST',
      headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,Prefer:'return=minimal'},
@@ -1933,16 +2205,16 @@ async function importLeadExcel(input){
     if(response.ok)done++;
     else if(response.status>=500){
      unconfirmed++;
-     firstError ||= 'O servidor retornou HTTP '+response.status+'.';
+     if(!firstError) firstError='O servidor retornou HTTP '+response.status+'.';
      break;
     }else{
      rejected++;
-     firstError ||= supabaseError(response.status,await response.text().catch(()=>''));
+     if(!firstError) firstError=supabaseError(response.status,await response.text().catch(()=>''));
      if([401,403,404,429].includes(response.status))break;
     }
    }catch{
     unconfirmed++;
-    firstError ||= 'A conexão caiu durante o envio. Confira a lista de leads antes de importar novamente.';
+    if(!firstError) firstError='A conexão caiu durante o envio. Confira a lista de leads antes de importar novamente.';
     break;
    }
    if((done+rejected)%10===0)status.textContent=(done+rejected)+' de '+normalized.length+' registros processados...';
@@ -1961,11 +2233,31 @@ async function importLeadExcel(input){
 
 renderSortRules();
 
-setInterval(async ()=>{
- if(!signedIn || temporaryAccess || activePage!=='dashboard' || document.hidden || pollingLeads || Date.now()<nextLeadPoll)return;
+let lastFocusSync=0;
+async function syncDashboardData(){
+ if(!signedIn || temporaryAccess || activePage!=='dashboard' || document.hidden || pollingLeads)return;
  pollingLeads=true;
- try{await loadLeads();}finally{pollingLeads=false;}
+ try{
+  if(!$('formEditor')?.open && !$('processDialog')?.open && !$('formList')?.open){
+   await loadFormConfig();
+  }
+  await loadLeads();
+ }finally{
+  pollingLeads=false;
+ }
+}
+setInterval(()=>{
+ if(!signedIn || temporaryAccess || activePage!=='dashboard' || document.hidden || pollingLeads || Date.now()<nextLeadPoll)return;
+ syncDashboardData();
 },15000);
+function triggerFocusSync(){
+ const now=Date.now();
+ if(now-lastFocusSync<2000)return;
+ lastFocusSync=now;
+ syncDashboardData();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)triggerFocusSync();});
+window.addEventListener('focus',triggerFocusSync);
 </script>
 </body>
 </html>
