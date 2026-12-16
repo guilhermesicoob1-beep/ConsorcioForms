@@ -349,6 +349,11 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
   color:var(--form-panel-bg,#003641);
   font:700 16px/1 system-ui,sans-serif;
 }
+
+#board .lanes{display:flex;gap:12px;overflow:auto;padding-bottom:12px}
+#board .lane{flex:1 0 205px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:110px}
+#board .card{background:var(--white);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;margin:8px 0}
+#board .card select{display:block;width:100%;margin-top:8px}#board .lane h4{margin:0}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -371,7 +376,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
  <header class="topbar"><strong>CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
  <main class="wrap">
   <div id="dashboard">
-   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button></div></div>
+   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="boardToggle" aria-pressed="false">Kanban</button></div></div>
    <div class="stats">
     <div class="stat"><span>Formulários gerados</span><b id="countGenerated">0</b></div>
     <div class="stat"><span>Respondidos / em atendimento</span><b id="countResponded">0</b></div>
@@ -382,7 +387,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
    <div class="heading" style="margin:22px 0 12px"><div><h2 style="font-size:19px;margin:0">Leads recebidos</h2><div class="muted">Defina a prioridade dos critérios e a direção da ordenação.</div></div></div>
    <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filterForm" aria-label="Filtrar por formulário" onchange="renderLeads()"><option value="">Todos os formulários</option></select><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
    <div class="import-panel"><div class="heading"><div><b>Importar leads do Excel</b><p class="muted" style="margin:6px 0 0">Baixe o modelo, preencha os contatos e importe uma planilha .xlsx ou .xls.</p></div></div><div class="field" style="max-width:460px"><label for="importTargetForm">Formulário de destino dos leads</label><select id="importTargetForm" aria-label="Selecionar formulário para importar"><option value="">Selecione um formulário</option></select><p class="hint">Todos os leads desta planilha serão vinculados ao formulário escolhido.</p></div><div class="actions"><button class="secondary" type="button" onclick="downloadLeadTemplate()">↓ Baixar modelo Excel</button><button class="primary" id="importExcelButton" type="button" onclick="chooseLeadExcel()">↑ Importar planilha</button><input type="file" id="leadExcelFile" accept=".xlsx,.xls" hidden onchange="importLeadExcel(this)"></div><p id="excelImportStatus" class="hint" role="status"></p></div><div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
-   <p id="leadLoadStatus" class="hint" role="status"></p><div class="table-wrap"><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
+   <p id="leadLoadStatus" class="hint" role="status"></p><div id="board" hidden></div><div id="leadTable" class="table-wrap"><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
   </div>
   <div id="formPage" class="hidden"></div>
  </main>
@@ -839,6 +844,7 @@ function renderFormEditor(draft){
  '<input id="backgroundHex" aria-label="Código HEX da cor de fundo" placeholder="#003641" maxlength="7" required pattern="#?[0-9a-fA-F]{6}" value="'+esc(draft.background || '#101810')+'">'+
  '</div></div>'+
   `<div class="appearance-options"><div class="field"><label>Estilo do fundo</label><select name="backgroundMode" id="backgroundMode"><option value="solid">Cor sólida</option><option value="gradient">Degradê</option></select></div><div class="gradient-studio" id="gradientStudio" hidden><label>Escolha um degradê</label><div class="gradient-presets" id="gradientPresets"></div><div class="gradient-controls"><div class="field"><label>Cor inicial</label><div class="gradient-color-row"><input type="color" id="gradientStartPicker" aria-label="Selecionar cor inicial"><input type="text" id="gradientStartHex" maxlength="7" aria-label="HEX da cor inicial"></div></div><div class="field"><label>Cor final</label><div class="gradient-color-row"><input type="color" name="gradientEnd" id="gradientEnd" value="${esc(draft.gradientEnd||'#003641')}"><input type="text" id="gradientEndHex" maxlength="7" aria-label="HEX da cor final"></div></div></div><label>Direção do degradê</label><div class="gradient-directions" id="gradientDirections"></div><div class="gradient-angle-line"><input type="range" id="gradientAngleSlider" min="0" max="360" step="1" aria-label="Ângulo do degradê"><input type="number" name="gradientAngle" id="gradientAngle" min="0" max="360" value="${esc(draft.gradientAngle??135)}" aria-label="Ângulo em graus"><span>graus</span></div></div><label class="toggle-row"><input type="checkbox" name="extendBanner" ${draft.extendBanner?'checked':''}> Estender as cores do banner para o fundo (efeito ambiente)</label><label class="toggle-row"><input type="checkbox" name="bannerGlow" ${draft.bannerGlow!==false?'checked':''}> Brilho nos botões (cor principal do formulário)</label></div><div id="appearancePreview" class="appearance-preview">Prévia do fundo</div>`+
+  '<section id="stageEditor"><h3>Botões de processo</h3><p class="hint">Edite os nomes das etapas ou adicione um processo.</p><div id="stageFields"></div><button class="secondary" type="button" id="addStage">Adicionar processo</button></section>'+
   '<section class="crm-fields-panel"><div class="crm-fields-head"><div><h3>Campos e filtros do CRM</h3><p class="hint">Defina quais respostas aparecerão no CRM e na planilha de leads.</p></div></div><div id="crmColumnsEditor"></div><button type="button" class="secondary" id="addCrmColumn">＋ Adicionar campo ao CRM</button><p class="crm-fields-note">Os campos ativados ficam disponíveis em <b>Usar no CRM</b> e aparecem na tabela de leads. Use ↑ e ↓ para ordenar.</p></section>'+
   '<h3>Perguntas do formulário</h3>'+
  (editorLegacy ? Object.keys(baseQuestions).map(key=>editField(baseQuestions[key],'legacy-'+key,draft.questions[key],'required maxlength="200"')).join('')+
@@ -943,7 +949,10 @@ function renderFormList(){
   const copy=document.createElement('button');
   copy.type='button';copy.className='secondary';copy.textContent=link.searchParams.has('f')?'Copiar link curto':'Copiar link';
   copy.onclick=()=>copyFormLink(link.href);
-  actions.append(edit,open,copy,remove);
+  const processes=document.createElement('button');
+  processes.className='secondary';processes.textContent='Botões de processo';
+  processes.onclick=()=>{openFormEditor(id);$('stageEditor')?.scrollIntoView({block:'center'});};
+  actions.append(edit,processes,open,copy,remove);
   row.append(title,actions);
   container.append(row);
  }
@@ -969,6 +978,8 @@ function openFormEditor(id){
   : 'Ao publicar, este formulário ganha um link próprio.';
  try{
   renderFormEditor(id ? normalizeForm(forms[id]||{}) : structuredClone(defaultConfig));
+  stagesFor(id).forEach(addStageField);
+  $('addStage').onclick=()=>addStageField({id:crypto.randomUUID(),label:''});
   $('formEditor').showModal();
  }catch(error){
   console.error('Falha ao abrir editor:',error);
@@ -1016,6 +1027,8 @@ $('formSettings').onsubmit = async event => {
   draft.rules={other:fields.get('rule-other'),entry:fields.get('rule-entry')};
  }
 
+ draft.stages=Array.from($('stageFields').querySelectorAll('input'),input=>({id:input.dataset.stage,label:input.value.trim()}));
+ if(draft.stages.some(v=>!v.label)||new Set(draft.stages.map(v=>v.label.toLocaleLowerCase())).size!==draft.stages.length){$('editorMessage').textContent='Preencha um nome diferente para cada processo.';return;}
  draft.extra = extra;
  draft.crmColumns=Array.from($('crmColumnsEditor').querySelectorAll('[data-crm-column]')).map(row=>({key:row.dataset.key,label:row.querySelector('[data-column-label]').value.trim(),enabled:row.querySelector('[data-column-enabled]').checked})).filter(c=>c.label);
  button.disabled = true;
@@ -1046,6 +1059,7 @@ async function loadLeads(){
  if(!Array.isArray(rows)) throw new Error('O servidor devolveu uma lista de leads inválida.');
  leadsCache=rows.map(r=>{
  const l={id:String(r.id),formId:r.form_id || 'principal',created:r.created_at,name:r.name||'Lead sem nome',ddd:r.ddd||'',phone:r.phone||'',asset:r.asset==='Outro'?(r.asset_other||'Outro'):(r.asset||''),value:Number(r.asset_price)||0,hasEntry:r.has_entry,entry:Number(r.entry_amount)||0,urgency:r.urgency,knows:r.knows_consorcio,intent:r.intent,status:r.status==='Fechado'?'closed':r.status==='Em atendimento'?'responded':'new'};
+ l.other=r.asset_other||'';
  l.answers=Array.isArray(r.form_answers)?r.form_answers.filter(item=>typeof item?.question==='string' && typeof item.answer==='string'):[];
  l.urgency=displayUrgency(l.urgency||leadFieldFromHistory(l.answers,'urgency'));
  l.knows=l.knows||leadFieldFromHistory(l.answers,'knows');
@@ -1465,7 +1479,73 @@ async function submitLead(form, answers){
  }catch(err){console.error(err);alert('Não foi possível enviar o formulário. '+(err instanceof TypeError?'Falha de rede ou bloqueio de CORS. Verifique a URL e a conexão.':err.message));if(submitButton){submitButton.disabled=false;submitButton.textContent=config.send;$('backQuestion').disabled=false;}}
 }
 
+function stagesFor(id){
+ return forms[id]?.stages || [{id:'new',label:'Novo'},{id:'responded',label:'Em atendimento'},{id:'closed',label:'Fechado'}];
+}
+function addStageField(stage){
+ const row=document.createElement('div');row.className='row-inline';
+ const field=document.createElement('input');field.required=true;field.maxLength=64;field.value=stage.label;field.dataset.stage=stage.id;field.setAttribute('aria-label','Nome do processo');row.append(field);
+ if(!['new','responded','closed'].includes(stage.id)){
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.className='secondary small';remove.onclick=()=>row.remove();row.append(remove);
+ }
+ $('stageFields').append(row);
+}
+function registeredFields(l){
+ const form=forms[l.formId];
+ const answers=l.answers||[];
+ const fields=[];
+ if(form&&!form.custom){
+  const values={...l,asset:l.other?'Outro':l.asset,ddd:[l.ddd,l.phone].filter(Boolean).join(' '),value:l.value?money(l.value):'',entry:l.hasEntry==='Sim'?money(l.entry):''};
+  for(const [key,label] of Object.entries({...baseQuestions,...form.questions})){
+   if(!values[key]||answers.some(a=>a.question===label))continue;
+   fields.push(detail(label,values[key]));
+  }
+ }
+ fields.push(...answers.map(a=>detail(a.question,a.answer)));
+ return fields.join('')||'<span class="muted">Nenhuma resposta do formulário registrada.</span>';
+}
+function stageKey(l){return 'crm:processo:'+l.formId+':'+l.id;}
+function currentStage(l){
+ const stored=localStorage.getItem(stageKey(l));
+ return stagesFor(l.formId).some(s=>s.id===stored)?stored:l.status;
+}
+async function moveStage(l,id,inDetails=false){
+ if(!stagesFor(l.formId).some(s=>s.id===id))return;
+ try{
+  const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
+  if(Object.hasOwn(db,id)){
+   await adminRequest('status',{id:l.id,status:db[id]});l.status=id;localStorage.removeItem(stageKey(l));await loadLeads();
+  }else localStorage.setItem(stageKey(l),id);
+  renderLeads();if(inDetails)showDetails(l.id);
+ }catch(e){alert('Não foi possível mover o lead: '+e.message);}
+}
+function renderBoard(rows,formId){
+ const board=$('board');board.replaceChildren();
+ const ids=formId?[formId]:[...new Set([...Object.keys(forms),...rows.map(l=>l.formId)])];
+ for(const id of ids){
+  const heading=document.createElement('h3');heading.textContent=forms[id]?.title||'Formulário';board.append(heading);
+  const lanes=document.createElement('div');lanes.className='lanes';board.append(lanes);
+  const stages=stagesFor(id);
+  for(const stage of stages){
+   const lane=document.createElement('section');lane.className='lane';lanes.append(lane);
+   const leads=rows.filter(l=>l.formId===id&&currentStage(l)===stage.id);
+   const title=document.createElement('h4');title.textContent=stage.label+' · '+leads.length;lane.append(title);
+   lane.ondragover=e=>e.preventDefault();lane.ondrop=e=>{e.preventDefault();const lead=rows.find(l=>l.id===e.dataTransfer.getData('text/plain')&&l.formId===id);if(lead)moveStage(lead,stage.id)};
+   for(const lead of leads){
+    const card=document.createElement('div');card.className='card';card.draggable=true;card.ondragstart=e=>e.dataTransfer.setData('text/plain',lead.id);
+    const open=document.createElement('button');open.className='secondary small';open.textContent=lead.name;open.onclick=()=>showDetails(lead.id);
+    const select=document.createElement('select');select.setAttribute('aria-label','Mover '+lead.name);
+    for(const s of stages)select.add(new Option(s.label,s.id,false,s.id===stage.id));
+    select.onchange=()=>moveStage(lead,select.value).finally(renderLeads);card.append(open,select);lane.append(card);
+   }
+  }
+ }
+}
+$('boardToggle').onclick=()=>{const show=$('board').hidden;$('board').hidden=!show;$('leadTable').hidden=show;$('boardToggle').setAttribute('aria-pressed',show);$('boardToggle').textContent=show?'Voltar à lista':'Kanban';renderLeads();};
+$('quickShortcut').onclick=async()=>{await showFormList();if($('formList').open)switchManagementTab('messages');};
+$('processShortcut').onclick=async()=>{await showFormList();if($('formList').open)switchManagementTab('forms');};
 function renderLeads(){
+
  const formId=$('filterForm').value;
  const all=getLeads().filter(lead=>!formId || lead.formId===formId);$('countGenerated').textContent=all.length;$('countResponded').textContent=all.filter(x=>x.status==='responded').length;$('countClosed').textContent=all.filter(x=>x.status==='closed').length;$('countHot').textContent=all.filter(x=>x.status==='new').length;
  const query=$('search').value.trim();
@@ -1477,6 +1557,7 @@ function renderLeads(){
   || (phoneSearch && (String(lead.ddd)+lead.phone).includes(phoneQuery)));
  if(filter!=='all')rows=rows.filter(l=>l.status===filter);
  rows.sort(compareLeads);
+ if(!$('board').hidden) renderBoard(rows,formId);
  const columns=allCrmColumns();
  const head=$('dynamicLeadHeaders');
  head.innerHTML='<th>Lead</th><th>Bem desejado</th>'+columns.map(c=>'<th scope="col">'+esc(c.label)+'</th>').join('')+'<th>Status</th><th>Ações</th>';
@@ -1500,12 +1581,15 @@ function showDetails(id){
  const modal=$('modalRoot');
  modal.innerHTML=`<div class="modal-head"><div><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
  <p>${statusTag(l.status)}</p>
- <div class="detail-grid">
- ${detail('Telefone','('+l.ddd+') '+l.phone)}${detail('Bem desejado',l.asset)}${detail('Valor do bem',money(l.value))}${detail('Tem entrada?',l.hasEntry)}${detail('Valor da entrada',l.hasEntry==='Sim'?money(l.entry):'Não possui')}${detail('Urgência',l.urgency)}${detail('Conhece consórcio?',l.knows)}${detail('Interesse',l.intent)}${allCrmColumns().filter(c=>!['urgency','knows','intent'].includes(c.key)).map(c=>detail(c.label,getLeadColumnValue(l,c))).join('')}${l.answers.map(item=>detail(item.question,item.answer)).join('')}
- </div>
+ <h3>Informações cadastradas</h3><div class="detail-grid">${registeredFields(l)}</div>
+ <h3>Processo do cliente</h3><div class="actions" id="leadProcesses"></div>
  <h3 style="font-size:15px;margin:20px 0 8px">Respostas rápidas</h3><div class="field"><label for="leadMessageTemplate">Selecionar resposta rápida</label><select id="leadMessageTemplate"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div>
  <p id="leadActionStatus" class="hint" role="status"></p>
- <div class="actions" style="margin-top:16px"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="primary" id="contactLead">Abrir WhatsApp</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button><button class="secondary" id="markLead">Marcar em atendimento</button><button class="danger" id="closeLead">Fechar lead</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
+ <div class="actions" style="margin-top:16px"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="primary" id="contactLead">Abrir WhatsApp</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
+ for(const stage of stagesFor(l.formId)){
+  const button=document.createElement('button');button.textContent=stage.label;button.disabled=currentStage(l)===stage.id;
+  button.className=button.disabled?'primary':'secondary';button.onclick=()=>moveStage(l,stage.id,true);$('leadProcesses').append(button);
+ }
  populateLeadMessages();
  $('leadMessageTemplate').onchange=()=>updateLeadMessage(id);
  $('editCurrentLead').onclick=()=>editLead(id);
@@ -1513,8 +1597,6 @@ function showDetails(id){
  $('contactLead').onclick=()=>openWhatsApp(id);
  $('copyLeadMessage').onclick=()=>copyMessage(id);
  $('contactLead').title=$('contactLead').disabled?'Lead sem telefone válido com DDD.':'';
- $('markLead').onclick=()=>setStatus(id,'responded');
- $('closeLead').onclick=()=>setStatus(id,'closed');
  $('deleteCurrentLead').onclick=()=>deleteLead(id);
  if(!modal.open) modal.showModal();
  else modal.querySelector('.close').focus();
