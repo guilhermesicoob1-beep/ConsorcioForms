@@ -355,6 +355,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
 #board .card{background:var(--white);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;margin:8px 0}
 #board .card select{display:block;width:100%;margin-top:8px}#board .lane h4{margin:0}
 .tools-dialog{width:min(650px,94vw);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:24px}.tools-dialog::backdrop{background:#09241bb8}.tools-dialog form[method=dialog]{margin-top:18px}
+#modalRoot #contactLead{background:#13733d!important;color:white!important}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -1644,7 +1645,7 @@ function showDetails(id){
  <h3>Processo do cliente</h3><div class="actions" id="leadProcesses"></div>
  <h3 style="font-size:15px;margin:20px 0 8px">Respostas rápidas</h3><div class="field"><label for="leadMessageTemplate">Selecionar resposta rápida</label><select id="leadMessageTemplate"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div>
  <p id="leadActionStatus" class="hint" role="status"></p>
- <div class="actions" style="margin-top:16px"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="primary" id="contactLead">Abrir WhatsApp</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
+ <div class="actions" style="margin-top:16px"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
  for(const stage of stagesFor(l.formId)){
   const button=document.createElement('button');button.textContent=stage.label;button.disabled=currentStage(l)===stage.id;
   button.className=button.disabled?'primary':'secondary';button.onclick=()=>moveStage(l,stage.id,true);$('leadProcesses').append(button);
@@ -1652,10 +1653,13 @@ function showDetails(id){
  populateLeadMessages();
  $('leadMessageTemplate').onchange=()=>updateLeadMessage(id);
  $('editCurrentLead').onclick=()=>editLead(id);
- $('contactLead').disabled=!whatsappPhone(l);
- $('contactLead').onclick=()=>openWhatsApp(id);
+ for(const [buttonId,action] of [['chatLead','chat'],['contactLead','send']]){
+  const button=$(buttonId);
+  button.disabled=!whatsappPhone(l);
+  button.title=button.disabled?'Lead sem telefone válido com DDD.':'';
+  button.onclick=()=>openWhatsApp(id,action);
+ }
  $('copyLeadMessage').onclick=()=>copyMessage(id);
- $('contactLead').title=$('contactLead').disabled?'Lead sem telefone válido com DDD.':'';
  $('deleteCurrentLead').onclick=()=>deleteLead(id);
  if(!modal.open) modal.showModal();
  else modal.querySelector('.close').focus();
@@ -1670,19 +1674,21 @@ function whatsappPhone(lead){
  const phone=String(lead.phone??'').replace(/\D/g,'');
  return /^\d{2}$/.test(ddd) && /^\d{8,9}$/.test(phone) ? '55'+ddd+phone : '';
 }
-async function openWhatsApp(id){
+async function openWhatsApp(id,action){
  const lead=getLeads().find(item=>item.id===id);
  if(!lead)return;
  const phone=whatsappPhone(lead);
  if(!phone)return;
- const message=selectedMessage(lead);
+ const sending=action==='send';
+ const message=sending?selectedMessage(lead):'';
+ $('leadActionStatus').replaceChildren();
  const url='https://wa.me/'+phone+(message?'?text='+encodeURIComponent(message):'');
  const tab=window.open('about:blank','_blank');
  if(!tab){
   const link=document.createElement('a');
   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
-  link.textContent='Abrir WhatsApp em nova aba';
-  link.addEventListener('click',()=>recordWhatsAppOpen(lead),{once:true});
+  link.textContent=sending?'Continuar envio no WhatsApp':'Abrir conversa no WhatsApp';
+  if(sending)link.addEventListener('click',()=>advanceAfterMessage(lead),{once:true});
   $('leadActionStatus').replaceChildren('A abertura automática foi bloqueada. ',link);
   return;
  }
@@ -1694,9 +1700,9 @@ async function openWhatsApp(id){
   $('leadActionStatus').textContent='Não foi possível abrir o WhatsApp.';
   return;
  }
- await recordWhatsAppOpen(lead);
+ if(sending)await advanceAfterMessage(lead);
 }
-async function recordWhatsAppOpen(lead){
+async function advanceAfterMessage(lead){
  const stages=stagesFor(lead.formId);
  const active=stages.find(stage=>stage.id===currentStage(lead));
  const targetRole=active?.role==='new'?'quote':active?.role==='email'?'service':null;
