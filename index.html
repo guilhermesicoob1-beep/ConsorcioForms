@@ -353,10 +353,10 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
 #board .lanes{display:flex;gap:12px;overflow:auto;padding-bottom:12px}
 #board .lane{flex:1 0 205px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:110px}
 #board .card{background:var(--white);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;margin:8px 0}
-#board .card select{display:block;width:100%;margin-top:8px}#board .lane h4{margin:0}
+#board .lane h4{margin:0}
 .tools-dialog{width:min(650px,94vw);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:24px}.tools-dialog::backdrop{background:#09241bb8}.tools-dialog form[method=dialog]{margin-top:18px}
 #modalRoot #contactLead{background:#13733d!important;color:white!important}
-body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead){display:none!important}
+body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -364,10 +364,10 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButt
 <body>
 <section id="loginView">
  <div class="login-card">
-  <div class="brand">GESTÃO COMERCIAL</div><h1>Acesso administrativo</h1>
-  <p class="muted">Entre para acompanhar os leads de consórcio.</p>
+  <div class="brand">GESTÃO COMERCIAL</div><h1>Acesso ao CRM</h1>
+  <p class="muted">Entre com seu usuário de administrador ou atendente.</p>
   <form id="loginForm">
-   <div class="field"><label for="username">Usuário</label><input id="username" type="text" autocomplete="username" required placeholder="Digite seu usuário"></div>
+   <div class="field"><label for="username">Usuário</label><input id="username" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required placeholder="Digite seu usuário"></div>
    <div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha"></div>
    <div id="loginError" class="error" role="alert"></div><button class="primary" style="width:100%">Entrar</button>
   </form>
@@ -422,7 +422,8 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButt
 </dialog>
 <dialog id="teamDialog" class="form-card" aria-labelledby="teamTitle">
  <h2 id="teamTitle">Atendentes</h2><p>O próximo lead vai para quem tem menos cotações. Em caso de empate, recebe quem tem menos leads novos.</p>
- <div id="teamList"></div><h3>Cadastrar atendente</h3>
+ <p><a class="secondary small" href="?atendente" target="_blank" rel="noopener">Link de acesso dos atendentes</a></p><div id="teamList"></div>
+ <form id="resetTeamPass" hidden><h3 id="resetTeamTitle">Redefinir senha</h3><label class="field">Nova senha (mínimo de 10 caracteres)<input id="replacementPassword" type="password" minlength="10" required autocomplete="new-password"></label><button class="primary">Salvar nova senha</button><button type="button" class="secondary" id="cancelReplacement">Cancelar</button></form><h3>Cadastrar atendente</h3>
  <form id="teamForm"><div class="field"><label for="teamUser">Usuário (letras minúsculas, números, ponto, hífen ou sublinhado)</label><input id="teamUser" required minlength="3" maxlength="48" autocomplete="off"></div>
  <div class="field"><label for="teamPass">Senha (mínimo de 10 caracteres)</label><input id="teamPass" type="password" required minlength="10" autocomplete="new-password"></div>
  <p id="teamStatus" role="status"></p><div class="actions"><button type="button" class="secondary" id="teamClose">Fechar</button><button class="primary">Cadastrar</button></div></form></dialog>
@@ -466,22 +467,23 @@ function makeId(){
   return (c==='x'?r:(r&0x3|0x8)).toString(16);
  });
 }
+function browserStore(name){try{return window[name];}catch{return null;}}
 function storageGet(store,key){try{return store.getItem(key);}catch{return null;}}
 function storageSet(store,key,val){try{store.setItem(key,val);}catch{}}
 function storageRemove(store,key){try{store.removeItem(key);}catch{}}
 let memorySessionToken=null;
 function getSessionToken(){
- const stored=storageGet(typeof sessionStorage!=='undefined'?sessionStorage:null,sessionKey);
+ const stored=storageGet(browserStore('sessionStorage'),sessionKey);
  if(stored) memorySessionToken=stored;
  return stored || memorySessionToken;
 }
 function setSessionToken(token){
  memorySessionToken=token;
- storageSet(typeof sessionStorage!=='undefined'?sessionStorage:null,sessionKey,token);
+ storageSet(browserStore('sessionStorage'),sessionKey,token);
 }
 function removeSessionToken(){
  memorySessionToken=null;
- storageRemove(typeof sessionStorage!=='undefined'?sessionStorage:null,sessionKey);
+ storageRemove(browserStore('sessionStorage'),sessionKey);
 }
 // Supabase: chave publishable. A chave secreta/service_role nunca deve ficar neste arquivo.
 const SUPABASE_URL = 'https://yogkvjpzbagpzwseirfw.supabase.co'; // URL do projeto configurada
@@ -496,16 +498,23 @@ let attendant=false;
 async function refreshTeam(){
  const rows=await adminRequest('equipe');
  if(!$('teamDialog').open)return;
- $('teamList').innerHTML=rows.length?'<table><thead><tr><th>Usuário</th><th>Novos</th><th>Cotações</th><th>Recebimento</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.nome)}</td><td>${Number(r.novos)}</td><td>${Number(r.cotacoes)}</td><td><button class="secondary small" data-person="${esc(r.id)}" data-active="${!r.ativo}">${r.ativo?'Desativar':'Reativar'}</button></td></tr>`).join('')+'</tbody></table>':'Nenhum atendente cadastrado.';
+ $('teamList').innerHTML=rows.length?'<table><thead><tr><th>Usuário</th><th>Novos</th><th>Cotações</th><th>Recebimento</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.nome)}</td><td>${Number(r.novos)}</td><td>${Number(r.cotacoes)}</td><td><button class="secondary small" data-person="${esc(r.id)}" data-active="${!r.ativo}">${r.ativo?'Desativar':'Reativar'}</button> <button class="secondary small" data-reset="${esc(r.id)}" data-name="${esc(r.nome)}">Redefinir senha</button></td></tr>`).join('')+'</tbody></table>':'Nenhum atendente cadastrado.';
 }
 $('teamButton').onclick=()=>{$('teamStatus').textContent='';$('teamList').textContent='Carregando…';$('teamDialog').showModal();refreshTeam().catch(e=>$('teamStatus').textContent=e.message);};
 $('teamClose').onclick=()=>$('teamDialog').close();
-$('teamDialog').onclose=()=>$('teamForm').reset();
+function clearReplacement(){$('resetTeamPass').reset();$('resetTeamPass').hidden=true;delete $('resetTeamPass').dataset.id;}
+$('cancelReplacement').onclick=clearReplacement;
+$('teamDialog').onclose=()=>{$('teamForm').reset();clearReplacement();};
+$('resetTeamPass').onsubmit=async e=>{
+ e.preventDefault();const f=e.currentTarget,b=e.submitter;b.disabled=true;
+ try{const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/crm_equipe_senha_v1',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({token:getSessionToken(),pessoa:f.dataset.id,senha:$('replacementPassword').value})});
+ const result=await response.json();if(!result.updated)throw Error(result.message||'Falha ao redefinir senha.');clearReplacement();$('teamStatus').textContent='Senha atualizada.';}catch(err){$('teamStatus').textContent=err.message;}finally{b.disabled=false;}
+};
 $('teamForm').onsubmit=async e=>{
  e.preventDefault();const button=e.submitter;button.disabled=true;
  try{await adminRequest('cadastrar',{nome:$('teamUser').value.trim(),senha:$('teamPass').value});$('teamForm').reset();$('teamStatus').textContent='Atendente cadastrado.';await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;}finally{button.disabled=false;}
 };
-$('teamList').onclick=async e=>{const b=e.target.closest('button[data-person]');if(!b)return;b.disabled=true;try{await adminRequest('ativar',{id:b.dataset.person,ativo:b.dataset.active==='true'});await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;b.disabled=false;}};
+$('teamList').onclick=async e=>{const reset=e.target.closest('[data-reset]');if(reset){clearReplacement();$('resetTeamPass').dataset.id=reset.dataset.reset;$('resetTeamTitle').textContent='Redefinir senha de '+reset.dataset.name;$('resetTeamPass').hidden=false;$('replacementPassword').focus();return;}const b=e.target.closest('button[data-person]');if(!b)return;b.disabled=true;try{await adminRequest('ativar',{id:b.dataset.person,ativo:b.dataset.active==='true'});await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;b.disabled=false;}};
 const getLeads=()=>leadsCache;
 let leadLoadVersion = 0;
 let pollingLeads = false;
@@ -518,6 +527,8 @@ let localMigrationDone = false;
 function clearAdminSession(message = ''){
  removeSessionToken();
  signedIn = false;
+ attendant = false;
+ document.body.classList.remove('attendant');
  temporaryAccess = false;
  localMigrationDone = false;
  leadLoadVersion++;
@@ -1210,7 +1221,17 @@ $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginError').textContent='';
  const button=e.target.querySelector('button');button.disabled=true;
  try{
- const session = await adminRequest('login', {username:$('username').value.trim(), password:$('password').value});
+ const rawUser = $('username').value.trim();
+ const password = $('password').value;
+ let session;
+ try{
+  session = await adminRequest('login', {username:rawUser, password});
+ }catch(firstErr){
+  const lowerUser = rawUser.toLowerCase();
+  if(lowerUser && lowerUser !== rawUser){
+   session = await adminRequest('login', {username:lowerUser, password});
+  }else throw firstErr;
+ }
  if(typeof session?.token!=='string' || !session.token) throw new Error('O servidor não confirmou o acesso.');
  setSessionToken(session.token);
  await enterDashboard(session);
@@ -1638,7 +1659,7 @@ function currentStage(l){
   const remote=form.leadStages[l.id];
   return typeof remote==='string' && stages.some(s=>s.id===remote) ? remote : l.status;
  }
- const stored=storageGet(typeof localStorage!=='undefined'?localStorage:null,stageKey(l));
+ const stored=storageGet(browserStore('localStorage'),stageKey(l));
  return stages.some(s=>s.id===stored)?stored:l.status;
 }
 async function moveStage(l,id,inDetails=false){
@@ -1654,7 +1675,7 @@ async function moveStage(l,id,inDetails=false){
    if(hasOwn(db,id)){
     await adminRequest('status',{id:l.id,status:db[id]});
     l.status=id;
-    storageRemove(typeof localStorage!=='undefined'?localStorage:null,stageKey(l));
+    storageRemove(browserStore('localStorage'),stageKey(l));
     if(hasOwn(forms,l.formId)){
      await loadFormConfig({skipApplySettings:true});
      const currentMap=validLeadStages(forms[l.formId]);
@@ -1675,9 +1696,9 @@ async function moveStage(l,id,inDetails=false){
     const res=await adminRequest('form_publish',{id:l.formId,form:updatedForm});
     if(!res?.updated)throw Error('A atualização da etapa não foi confirmada.');
     forms[l.formId]=updatedForm;
-    storageRemove(typeof localStorage!=='undefined'?localStorage:null,stageKey(l));
+    storageRemove(browserStore('localStorage'),stageKey(l));
    }else{
-    storageSet(typeof localStorage!=='undefined'?localStorage:null,stageKey(l),id);
+    storageSet(browserStore('localStorage'),stageKey(l),id);
    }
   });
   renderLeads();if(inDetails)showDetails(l.id);
@@ -1698,9 +1719,7 @@ function renderBoard(rows,formId){
    for(const lead of leads){
     const card=document.createElement('div');card.className='card';card.draggable=true;card.ondragstart=e=>e.dataTransfer.setData('text/plain',lead.id);
     const open=document.createElement('button');open.className='secondary small';open.textContent=lead.name;open.onclick=()=>showDetails(lead.id);
-    const select=document.createElement('select');select.setAttribute('aria-label','Mover '+lead.name);
-    for(const s of stages)select.add(new Option(s.label,s.id,false,s.id===stage.id));
-    select.onchange=()=>moveStage(lead,select.value).finally(renderLeads);card.append(open,select);lane.append(card);
+    card.append(open);lane.append(card);
    }
   }
  }
@@ -1957,7 +1976,7 @@ const sortStorage='crm_sort_rules_v2';
 const variableStorage='crm_custom_message_variables_v1';
 function readStoredList(key, fallback, valid){
  try{
-  const raw=storageGet(typeof localStorage!=='undefined'?localStorage:null,key);
+  const raw=storageGet(browserStore('localStorage'),key);
   if(!raw) return fallback;
   const value=JSON.parse(raw);
   if(Array.isArray(value))return value.filter(valid);
@@ -1997,16 +2016,16 @@ function applyRemoteCrmSettings(settings){
  if(ts && ts<=lastAppliedSettingsAt) return;
  if(Array.isArray(settings.quickReplies)){
   quickReplies=settings.quickReplies.filter(isValidQuickReply);
-  storageSet(typeof localStorage!=='undefined'?localStorage:null,replyStorage,JSON.stringify(quickReplies));
+  storageSet(browserStore('localStorage'),replyStorage,JSON.stringify(quickReplies));
  }
  if(Array.isArray(settings.customVariables)){
   customVariables=settings.customVariables.filter(isValidCustomVariable);
-  storageSet(typeof localStorage!=='undefined'?localStorage:null,variableStorage,JSON.stringify(customVariables));
+  storageSet(browserStore('localStorage'),variableStorage,JSON.stringify(customVariables));
  }
  if(Array.isArray(settings.sortRules)){
   const validRules=settings.sortRules.filter(isValidSortRule);
   sortRules=validRules.length?validRules:defaultSort();
-  storageSet(typeof localStorage!=='undefined'?localStorage:null,sortStorage,JSON.stringify(sortRules));
+  storageSet(browserStore('localStorage'),sortStorage,JSON.stringify(sortRules));
  }
  lastAppliedSettingsAt=ts||Date.now();
  renderSortRules();
@@ -2061,7 +2080,7 @@ async function migrateLocalDataToSupabase(){
  if(!signedIn || temporaryAccess || !configAvailable) return;
  try{
   const remoteSettings=readRemoteCrmSettings(forms);
-  const localStore=typeof localStorage!=='undefined'?localStorage:null;
+  const localStore=browserStore('localStorage');
   const hasLocalSettings=quickReplies.length>0 || customVariables.length>0 || storageGet(localStore,sortStorage)!==null;
   if(!remoteSettings && Object.keys(forms||{}).length>0 && hasLocalSettings){
    await syncCrmSettingsToSupabase();
@@ -2120,22 +2139,22 @@ async function migrateLocalDataToSupabase(){
  }catch{}
 }
 function compareLeads(a,b){for(const rule of sortRules){let av=a[rule.field],bv=b[rule.field];if(rule.field==='created'){av=new Date(av).getTime();bv=new Date(bv).getTime();}if(['value','entry','created'].includes(rule.field)){av=Number(av)||0;bv=Number(bv)||0;}else{av=String(av||'').toLocaleLowerCase('pt-BR');bv=String(bv||'').toLocaleLowerCase('pt-BR');}const diff=typeof av==='number'?av-bv:av.localeCompare(bv,'pt-BR',{numeric:true});if(diff)return rule.direction==='desc'?-diff:diff;}return new Date(b.created)-new Date(a.created);}
-function persistSort(){storageSet(typeof localStorage!=='undefined'?localStorage:null,sortStorage,JSON.stringify(sortRules));renderSortRules();renderLeads();syncCrmSettingsToSupabase();}
+function persistSort(){storageSet(browserStore('localStorage'),sortStorage,JSON.stringify(sortRules));renderSortRules();renderLeads();syncCrmSettingsToSupabase();}
 function resetSort(){sortRules=defaultSort();persistSort();}
 function moveSort(i,delta){const j=i+delta;if(j<0||j>=sortRules.length)return;[sortRules[i],sortRules[j]]=[sortRules[j],sortRules[i]];persistSort();}
 function renderSortRules(){const el=$('sortRules');if(!el)return;el.innerHTML=sortRules.map((r,i)=>`<div class="sort-row"><span class="sort-number">${i+1}</span><select aria-label="Critério ${i+1}" onchange="sortRules[${i}].field=this.value;persistSort()">${Object.entries(sortFields).map(([key,label])=>`<option value="${key}" ${r.field===key?'selected':''}>${label}</option>`).join('')}</select><select aria-label="Direção ${i+1}" onchange="sortRules[${i}].direction=this.value;persistSort()"><option value="asc" ${r.direction==='asc'?'selected':''}>Crescente ↑</option><option value="desc" ${r.direction==='desc'?'selected':''}>Decrescente ↓</option></select><button class="secondary small" onclick="moveSort(${i},-1)" title="Subir">↑</button><button class="secondary small" onclick="moveSort(${i},1)" title="Descer">↓</button><button class="danger small" onclick="sortRules.splice(${i},1);persistSort()" title="Remover">×</button></div>`).join('')+`<button class="secondary small" onclick="sortRules.push({field:'created',direction:'desc'});persistSort()">+ Adicionar critério</button>`;}
 function renderQuickReplies(){$('quickRepliesList').innerHTML=quickReplies.map((r,i)=>`<div class="reply-item"><strong>${esc(r.title)}</strong><p class="muted">${esc(r.body).slice(0,180)}</p><div class="actions"><button class="secondary small" onclick="editQuickReply(${i})">Editar</button><button class="danger small" onclick="deleteQuickReply(${i})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma resposta rápida cadastrada.</p>';}
 function editQuickReply(i=-1){const r=quickReplies[i]||{title:'',body:''};$('modalRoot').innerHTML=`<h2 id="crmDialogTitle">${i<0?'Nova':'Editar'} resposta rápida</h2><div class="field"><label for="replyTitle">Nome do template</label><input id="replyTitle" maxlength="90" value="${esc(r.title)}" placeholder="Ex.: Primeiro contato"></div><div class="field"><label for="replyBody">Mensagem</label><textarea id="replyBody" rows="8" placeholder="Olá, {nome}!">${esc(r.body)}</textarea></div><p class="hint">Clique em uma variável para inserir no texto:</p><div class="variable-grid" id="replyVariableChips"></div><div class="actions"><button class="primary" onclick="saveQuickReply(${i})">Salvar</button><button class="secondary" onclick="closeModal()">Cancelar</button></div>`;renderReplyChips();$('modalRoot').showModal();$('replyTitle').focus();}
-function persistVariables(){if(variableSyncTimer!==null){clearTimeout(variableSyncTimer);variableSyncTimer=null;}storageSet(typeof localStorage!=='undefined'?localStorage:null,variableStorage,JSON.stringify(customVariables));renderCustomVariables();syncCrmSettingsToSupabase();}
+function persistVariables(){if(variableSyncTimer!==null){clearTimeout(variableSyncTimer);variableSyncTimer=null;}storageSet(browserStore('localStorage'),variableStorage,JSON.stringify(customVariables));renderCustomVariables();syncCrmSettingsToSupabase();}
 function addReplyVariable(){customVariables.push({key:'',value:''});renderCustomVariables();}
-function updateReplyVariable(i,field,value){customVariables[i][field]=value.trim();storageSet(typeof localStorage!=='undefined'?localStorage:null,variableStorage,JSON.stringify(customVariables));if(variableSyncTimer!==null)clearTimeout(variableSyncTimer);variableSyncTimer=setTimeout(()=>{variableSyncTimer=null;syncCrmSettingsToSupabase();},600);}
+function updateReplyVariable(i,field,value){customVariables[i][field]=value.trim();storageSet(browserStore('localStorage'),variableStorage,JSON.stringify(customVariables));if(variableSyncTimer!==null)clearTimeout(variableSyncTimer);variableSyncTimer=setTimeout(()=>{variableSyncTimer=null;syncCrmSettingsToSupabase();},600);}
 $('repliesDialog').addEventListener('close',()=>{if(variableSyncTimer!==null){clearTimeout(variableSyncTimer);variableSyncTimer=null;syncCrmSettingsToSupabase();}});
 function removeReplyVariable(i){customVariables.splice(i,1);persistVariables();}
 function renderCustomVariables(){const root=$('customVariablesList');if(!root)return;root.innerHTML=customVariables.map((v,i)=>`<div class="variable-row"><input aria-label="Nome da variável" placeholder="Nome: consultor" value="${esc(v.key)}" oninput="updateReplyVariable(${i},'key',this.value)"><input aria-label="Valor ou campo" placeholder="Valor ou campo: nome" value="${esc(v.value)}" oninput="updateReplyVariable(${i},'value',this.value)"><button class="danger small" onclick="removeReplyVariable(${i})">Excluir</button></div>`).join('');}
 function renderReplyChips(){const keys=['nome','bem','valor','urgencia','interesse',...customVariables.map(v=>v.key).filter(v=>/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v))];$('replyVariableChips').innerHTML=[...new Set(keys)].map(k=>`<button type="button" class="variable-chip" onclick="insertReplyVariable('${k}')">{${k}}</button>`).join('');}
 function insertReplyVariable(key){const el=$('replyBody');const start=el.selectionStart,end=el.selectionEnd;el.setRangeText('{'+key+'}',start,end,'end');el.focus();}
-function saveQuickReply(i){const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body){alert('Preencha o nome e a mensagem.');return;}if(i<0)quickReplies.push({title,body});else quickReplies[i]={title,body};storageSet(typeof localStorage!=='undefined'?localStorage:null,replyStorage,JSON.stringify(quickReplies));closeModal();renderQuickReplies();syncCrmSettingsToSupabase();}
-function deleteQuickReply(i){if(!confirm('Excluir esta resposta rápida?'))return;quickReplies.splice(i,1);storageSet(typeof localStorage!=='undefined'?localStorage:null,replyStorage,JSON.stringify(quickReplies));renderQuickReplies();syncCrmSettingsToSupabase();}
+function saveQuickReply(i){const title=$('replyTitle').value.trim(),body=$('replyBody').value.trim();if(!title||!body){alert('Preencha o nome e a mensagem.');return;}if(i<0)quickReplies.push({title,body});else quickReplies[i]={title,body};storageSet(browserStore('localStorage'),replyStorage,JSON.stringify(quickReplies));closeModal();renderQuickReplies();syncCrmSettingsToSupabase();}
+function deleteQuickReply(i){if(!confirm('Excluir esta resposta rápida?'))return;quickReplies.splice(i,1);storageSet(browserStore('localStorage'),replyStorage,JSON.stringify(quickReplies));renderQuickReplies();syncCrmSettingsToSupabase();}
 function formatReply(body,l){const standard={nome:(l.name||'').split(' ')[0],bem:l.asset||'',valor:money(l.value),urgencia:l.urgency||'',interesse:l.intent||''};const vars=Object.assign(Object.create(null),standard);for(const v of customVariables){if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v.key))continue;const field=String(v.value||'').trim();const answer=(l.answers||[]).find(a=>normalizeQuestionLabel(a.question)===normalizeQuestionLabel(field)||a.role===field);vars[v.key.toLowerCase()]=(hasOwn(standard,field.toLowerCase())?standard[field.toLowerCase()]:undefined)??(hasOwn(l,field)?l[field]:undefined)??answer?.answer??field;}return body.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g,(match,key)=>hasOwn(vars,key.toLowerCase())?String(vars[key.toLowerCase()]??''):match);}
 function populateLeadMessages(){const sel=$('leadMessageTemplate');if(!sel)return;sel.innerHTML='<option value="">Selecione uma resposta rápida (opcional)</option>'+quickReplies.map((r,i)=>`<option value="${i}">${esc(r.title)}</option>`).join('');}
 function selectedMessage(l){const sel=$('leadMessageTemplate');const index=sel?.value;if(index!==undefined&&index!==''&&quickReplies[Number(index)])return formatReply(quickReplies[Number(index)].body,l);return '';}
