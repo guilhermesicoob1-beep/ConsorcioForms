@@ -356,6 +356,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
 #board .card select{display:block;width:100%;margin-top:8px}#board .lane h4{margin:0}
 .tools-dialog{width:min(650px,94vw);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:24px}.tools-dialog::backdrop{background:#09241bb8}.tools-dialog form[method=dialog]{margin-top:18px}
 #modalRoot #contactLead{background:#13733d!important;color:white!important}
+body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead){display:none!important}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -378,7 +379,7 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
  <header class="topbar"><strong>CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
  <main class="wrap">
   <div id="dashboard">
-   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="boardToggle" aria-pressed="false">Kanban</button></div></div>
+   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="false">Kanban</button></div></div>
    <div class="stats">
     <div class="stat"><span>Formulários gerados</span><b id="countGenerated">0</b></div>
     <div class="stat"><span>Respondidos / em atendimento</span><b id="countResponded">0</b></div>
@@ -419,6 +420,12 @@ body.public-form-active .form-page .choice:has(input:checked)::after{
   <div class="actions"><button type="button" class="secondary" id="closeEditor">Voltar</button><button type="submit" class="primary">Salvar e publicar</button></div>
  </form>
 </dialog>
+<dialog id="teamDialog" class="form-card" aria-labelledby="teamTitle">
+ <h2 id="teamTitle">Atendentes</h2><p>O próximo lead vai para quem tem menos cotações. Em caso de empate, recebe quem tem menos leads novos.</p>
+ <div id="teamList"></div><h3>Cadastrar atendente</h3>
+ <form id="teamForm"><div class="field"><label for="teamUser">Usuário (letras minúsculas, números, ponto, hífen ou sublinhado)</label><input id="teamUser" required minlength="3" maxlength="48" autocomplete="off"></div>
+ <div class="field"><label for="teamPass">Senha (mínimo de 10 caracteres)</label><input id="teamPass" type="password" required minlength="10" autocomplete="new-password"></div>
+ <p id="teamStatus" role="status"></p><div class="actions"><button type="button" class="secondary" id="teamClose">Fechar</button><button class="primary">Cadastrar</button></div></form></dialog>
 <dialog id="accessSettings" class="form-card" aria-labelledby="accessTitle">
  <h2 id="accessTitle">Alterar acesso</h2>
  <form id="accessForm">
@@ -485,6 +492,20 @@ const supabaseEndpoint = () => SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/' + en
 function supabaseError(status, detail){let info;try{info=JSON.parse(detail)}catch{info={message:detail}};const message=info?.message||detail||'Erro desconhecido';if(status===401)return 'Chave pública inválida ou projeto incorreto. '+message;if(status===403)return 'A política RLS não permite inserir registros. '+message;if(status===404)return 'Tabela não encontrada ou API indisponível. '+message;if(info.code==='42P01')return 'A tabela consorcio_leads não existe no schema public. '+message;if(info.code==='42703'||info.code==='PGRST204')return 'A estrutura da tabela não corresponde aos campos do formulário. '+message;return 'Supabase ('+status+'): '+message;}
 let leadsCache=[];
 let signedIn=false;
+let attendant=false;
+async function refreshTeam(){
+ const rows=await adminRequest('equipe');
+ if(!$('teamDialog').open)return;
+ $('teamList').innerHTML=rows.length?'<table><thead><tr><th>Usuário</th><th>Novos</th><th>Cotações</th><th>Recebimento</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.nome)}</td><td>${Number(r.novos)}</td><td>${Number(r.cotacoes)}</td><td><button class="secondary small" data-person="${esc(r.id)}" data-active="${!r.ativo}">${r.ativo?'Desativar':'Reativar'}</button></td></tr>`).join('')+'</tbody></table>':'Nenhum atendente cadastrado.';
+}
+$('teamButton').onclick=()=>{$('teamStatus').textContent='';$('teamList').textContent='Carregando…';$('teamDialog').showModal();refreshTeam().catch(e=>$('teamStatus').textContent=e.message);};
+$('teamClose').onclick=()=>$('teamDialog').close();
+$('teamDialog').onclose=()=>$('teamForm').reset();
+$('teamForm').onsubmit=async e=>{
+ e.preventDefault();const button=e.submitter;button.disabled=true;
+ try{await adminRequest('cadastrar',{nome:$('teamUser').value.trim(),senha:$('teamPass').value});$('teamForm').reset();$('teamStatus').textContent='Atendente cadastrado.';await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;}finally{button.disabled=false;}
+};
+$('teamList').onclick=async e=>{const b=e.target.closest('button[data-person]');if(!b)return;b.disabled=true;try{await adminRequest('ativar',{id:b.dataset.person,ativo:b.dataset.active==='true'});await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;b.disabled=false;}};
 const getLeads=()=>leadsCache;
 let leadLoadVersion = 0;
 let pollingLeads = false;
@@ -506,7 +527,7 @@ function clearAdminSession(message = ''){
  $('filterForm').value='';
  $('excelImportStatus').textContent='';
  closeModal();
- for(const id of ['formList','formEditor','accessSettings','repliesDialog','processDialog']){
+ for(const id of ['teamDialog','formList','formEditor','accessSettings','repliesDialog','processDialog']){
   if($(id).open) $(id).close();
  }
  $('leadRows').replaceChildren();
@@ -518,7 +539,7 @@ function clearAdminSession(message = ''){
 }
 async function adminRequest(action, data = {}){
  const token=action==='form_read'||action==='login'?null:getSessionToken();
- const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/crm_admin_v1', {
+ const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/crm_equipe_v1', {
   method: 'POST',
   cache: 'no-store',
   headers: {apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type':'application/json'},
@@ -1112,7 +1133,7 @@ async function loadLeads(){
  if(version!==leadLoadVersion || !signedIn) return;
  if(!Array.isArray(rows)) throw new Error('O servidor devolveu uma lista de leads inválida.');
  leadsCache=rows.map(r=>{
- const l={id:String(r.id),formId:r.form_id || 'principal',created:r.created_at,name:r.name||'Lead sem nome',ddd:r.ddd||'',phone:r.phone||'',asset:r.asset==='Outro'?(r.asset_other||'Outro'):(r.asset||''),value:Number(r.asset_price)||0,hasEntry:r.has_entry,entry:Number(r.entry_amount)||0,urgency:r.urgency,knows:r.knows_consorcio,intent:r.intent,status:r.status==='Fechado'?'closed':r.status==='Em atendimento'?'responded':'new'};
+ const l={responsavel:r.responsavel,etapaEquipe:r.etapa_equipe,id:String(r.id),formId:r.form_id || 'principal',created:r.created_at,name:r.name||'Lead sem nome',ddd:r.ddd||'',phone:r.phone||'',asset:r.asset==='Outro'?(r.asset_other||'Outro'):(r.asset||''),value:Number(r.asset_price)||0,hasEntry:r.has_entry,entry:Number(r.entry_amount)||0,urgency:r.urgency,knows:r.knows_consorcio,intent:r.intent,status:r.status==='Fechado'?'closed':r.status==='Em atendimento'?'responded':'new'};
  l.other=r.asset_other||'';
  l.answers=Array.isArray(r.form_answers)?r.form_answers.filter(item=>typeof item?.question==='string' && typeof item.answer==='string'):[];
  l.urgency=displayUrgency(l.urgency||leadFieldFromHistory(l.answers,'urgency'));
@@ -1124,7 +1145,7 @@ async function loadLeads(){
  leadPollDelay=15000;
  nextLeadPoll=Date.now()+leadPollDelay;
  renderLeads();
- if(!localMigrationDone){
+ if(!attendant && !localMigrationDone){
   localMigrationDone = true;
   await migrateLocalDataToSupabase();
  }
@@ -1169,6 +1190,9 @@ accessForm.addEventListener('submit', async event => {
  }
 });
 async function enterDashboard(session){
+ attendant=session.atendente===true;
+ document.body.classList.toggle('attendant',attendant);
+ document.querySelector('#dashboard h1').textContent=attendant?'Meus leads':'Painel administrativo';
  temporaryAccess = session.temporary === true;
  signedIn=true;$('loginView').style.display='none';$('appView').style.display='block';
  $('password').value='';
@@ -1607,6 +1631,7 @@ function validLeadStages(form){
 }
 function stageKey(l){return 'crm:processo:'+l.formId+':'+l.id;}
 function currentStage(l){
+ if(l.etapaEquipe && stagesFor(l.formId).some(s=>s.id===l.etapaEquipe))return l.etapaEquipe;
  const stages=stagesFor(l.formId);
  const form=forms[l.formId];
  if(form && typeof form.leadStages==='object' && form.leadStages!==null && !Array.isArray(form.leadStages)){
@@ -1619,6 +1644,11 @@ function currentStage(l){
 async function moveStage(l,id,inDetails=false){
  if(!stagesFor(l.formId).some(s=>s.id===id))return;
  try{
+  if(l.responsavel){
+   const stage=stagesFor(l.formId).find(s=>s.id===id);
+   await adminRequest('etapa',{id:l.id,etapa:id,papel:stage.role||id});
+   await loadLeads();if(inDetails)showDetails(l.id);return;
+  }
   const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
   await enqueueFormPublish(async ()=>{
    if(hasOwn(db,id)){
@@ -1761,7 +1791,7 @@ function showDetails(id){
  const l=getLeads().find(x=>x.id===id);if(!l)return;
  const modal=$('modalRoot');
  modal.innerHTML=`<div class="modal-head"><div><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
- <p>${statusTag(l)}</p>
+ <p>${statusTag(l)} ${l.responsavel?"Atendente: "+esc(l.responsavel):"Sem atendente"}</p>
  <h3>Informações cadastradas</h3><div class="detail-grid">${registeredFields(l)}</div>
  <h3>Processo do cliente</h3><div class="actions" id="leadProcesses"></div>
  <h3 style="font-size:15px;margin:20px 0 8px">Respostas rápidas</h3><div class="field"><label for="leadMessageTemplate">Selecionar resposta rápida</label><select id="leadMessageTemplate"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div>
