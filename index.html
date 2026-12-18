@@ -399,6 +399,9 @@ body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc
 .lead-col-head h3{margin:0!important}
 .lead-reply-actions{margin-top:8px}
 body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
+.copy-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.25;background:#0d2b2b;color:#fff;border:1px solid #00ae9d88;box-shadow:0 8px 24px #00000040;opacity:0;pointer-events:none;z-index:2147483647;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,360px);text-align:center}
+.copy-toast.show{opacity:1;transform:translate(-50%,0)}
+.copy-toast.error{background:#7f1d1d;border-color:#f8717188}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -877,9 +880,60 @@ function formLink(id){
  return url+'?f='+code;
 }
 
+let copyToastTimer=null;
+function showCopyToast(message,isError=false){
+ const openDialogs=[...document.querySelectorAll('dialog[open]')];
+ const host=openDialogs.length?openDialogs[openDialogs.length-1]:document.body;
+ let toast=document.getElementById('copyToast');
+ if(!toast){
+  toast=document.createElement('div');
+  toast.id='copyToast';
+  toast.className='copy-toast';
+  toast.setAttribute('role','status');
+  toast.setAttribute('aria-live','polite');
+ }
+ if(toast.parentElement!==host) host.append(toast);
+ toast.textContent=message;
+ toast.classList.toggle('error',!!isError);
+ toast.classList.remove('show');
+ void toast.offsetWidth;
+ toast.classList.add('show');
+ clearTimeout(copyToastTimer);
+ copyToastTimer=setTimeout(()=>{toast.classList.remove('show');},2200);
+}
+async function copyTextToClipboard(text){
+ if(navigator.clipboard && typeof navigator.clipboard.writeText==='function'){
+  try{
+   await navigator.clipboard.writeText(text);
+   return true;
+  }catch{}
+ }
+ try{
+  const openDialogs=[...document.querySelectorAll('dialog[open]')];
+  const host=openDialogs.length?openDialogs[openDialogs.length-1]:document.body;
+  const active=document.activeElement;
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;font-size:16px;';
+  host.append(ta);
+  ta.focus({preventScroll:true});
+  ta.select();
+  ta.setSelectionRange(0,text.length);
+  const ok=document.execCommand('copy');
+  ta.remove();
+  if(active && typeof active.focus==='function'){
+   try{active.focus({preventScroll:true});}catch{}
+  }
+  return !!ok;
+ }catch{
+  return false;
+ }
+}
 async function copyFormLink(url){
- try{await navigator.clipboard.writeText(url);alert('Link copiado: '+url);}
- catch{prompt('Copie o link do formulário:',url);}
+ const ok=await copyTextToClipboard(url);
+ if(ok){showCopyToast('Link copiado!');}
+ else{prompt('Copie o link do formulário:',url);}
 }
 
 let formPublishQueue = Promise.resolve();
@@ -1816,26 +1870,26 @@ function registeredFields(l){
  return entries.map(e=>detail(e.label,e.value)).join('')||'<span class="muted">Nenhuma resposta do formulário registrada.</span>';
 }
 async function copyLeadInfo(id){
- const l=getLeads().find(x=>x.id===id);if(!l)return;
+ const l=getLeads().find(x=>String(x.id)===String(id));if(!l)return;
  const entries=registeredFieldEntries(l);
- if(!entries.length){$('leadActionStatus').textContent='Nenhuma informação para copiar.';return;}
+ if(!entries.length){
+  if($('leadActionStatus')) $('leadActionStatus').textContent='Nenhuma informação para copiar.';
+  showCopyToast('Nenhuma informação para copiar.',true);
+  return;
+ }
  const text=entries.map(e=>e.label+'\n'+e.value).join('\n\n');
- try{
-  if(navigator.clipboard && navigator.clipboard.writeText){
-   await navigator.clipboard.writeText(text);
-  }else{
-   const ta=document.createElement('textarea');
-   ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
-   document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();
-  }
+ const ok=await copyTextToClipboard(text);
+ if(ok){
   const btn=$('copyLeadInfo');
   if(btn){
    btn.textContent='✓ Copiado!';
    setTimeout(()=>{if($('copyLeadInfo')===btn)btn.textContent='Copiar informações';},1800);
   }
-  $('leadActionStatus').textContent='Informações copiadas.';
- }catch{
-  $('leadActionStatus').textContent='Não foi possível copiar automaticamente.';
+  if($('leadActionStatus')) $('leadActionStatus').textContent='Informações copiadas.';
+  showCopyToast('Informações copiadas!');
+ }else{
+  if($('leadActionStatus')) $('leadActionStatus').textContent='Não foi possível copiar automaticamente.';
+  showCopyToast('Não foi possível copiar.',true);
  }
 }
 function validLeadStages(form){
@@ -2161,13 +2215,15 @@ async function advanceAfterMessage(lead){
  if(next)await moveStage(lead,next.id,true);
 }
 async function copyMessage(id){
- const lead=getLeads().find(item=>item.id===id);
+ const lead=getLeads().find(item=>String(item.id)===String(id));
  const message=lead && selectedMessage(lead);
  if(!message)return;
- try{
-  await navigator.clipboard.writeText(message);
+ const ok=await copyTextToClipboard(message);
+ if(ok){
   if($('leadActionStatus')) $('leadActionStatus').textContent='Mensagem copiada.';
- }catch{
+  showCopyToast('Mensagem copiada!');
+ }else{
+  showCopyToast('Não foi possível copiar automaticamente.',true);
   prompt('Copie a mensagem:',message);
  }
 }
