@@ -388,10 +388,16 @@ body.crm-dark .attendant-picker select{background:#142529;color:#e8f2f0;border-c
 @media(max-width:820px){.lead-modal-body{grid-template-columns:1fr}}
 .form-filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .form-filter-btn{background:var(--white);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
-.form-filter-btn:hover{border-color:var(--green)}
-.form-filter-btn.active{background:#13733d;color:#fff;border-color:#13733d}
+.form-filter-btn:hover{border-color:#00AE9D}
+.form-filter-btn.active{background:#00AE9D;color:#fff;border-color:#00AE9D}
 body.crm-dark .form-filter-btn{background:#192f33;color:#e8f2f0;border-color:#2f4a4d}
-body.crm-dark .form-filter-btn.active{background:#178a4b;color:#fff;border-color:#178a4b}
+body.crm-dark .form-filter-btn.active{background:#00AE9D;color:#062629;border-color:#00AE9D}
+body.crm-dark .topbar{background:#102024;border-bottom-color:#2a4143;box-shadow:none}
+body.crm-dark .topbar strong{color:#55d9c9}
+body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc4c0}
+.lead-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lead-col-head h3{margin:0!important}
+.lead-reply-actions{margin-top:8px}
 body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
@@ -415,7 +421,7 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
  <header class="topbar"><strong>CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
  <main class="wrap">
   <div id="dashboard">
-   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="false">Kanban</button></div></div>
+   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="true">Ver em lista</button></div></div>
    <div class="stats">
     <div class="stat"><span>Formulários gerados</span><b id="countGenerated">0</b></div>
     <div class="stat"><span>Respondidos / em atendimento</span><b id="countResponded">0</b></div>
@@ -428,7 +434,7 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
    <div id="formFilterButtons" class="form-filter-bar" role="group" aria-label="Filtrar por formulário"></div>
    <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
    <div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
-   <p id="leadLoadStatus" class="hint" role="status"></p><div id="board" hidden></div><div id="leadTable" class="table-wrap"><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
+   <p id="leadLoadStatus" class="hint" role="status"></p><div id="board"></div><div id="leadTable" class="table-wrap" hidden><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
   </div>
   <div id="formPage" class="hidden"></div>
  </main>
@@ -1750,19 +1756,46 @@ function updateStageOrderControls(){
   row.querySelector('[data-direction="down"]').disabled=index===rows.length-1;
  });
 }
-function registeredFields(l){
+function registeredFieldEntries(l){
  const form=forms[l.formId];
  const answers=l.answers||[];
- const fields=[];
+ const entries=[];
  if(form&&!form.custom){
   const values={...l,asset:l.other?'Outro':l.asset,ddd:[l.ddd,l.phone].filter(Boolean).join(' '),value:l.value?money(l.value):'',entry:l.hasEntry==='Sim'?money(l.entry):''};
   for(const [key,label] of Object.entries({...baseQuestions,...form.questions})){
    if(!values[key]||answers.some(a=>a.question===label))continue;
-   fields.push(detail(label,values[key]));
+   entries.push({label,value:String(values[key])});
   }
  }
- fields.push(...answers.map(a=>detail(a.question,a.answer)));
- return fields.join('')||'<span class="muted">Nenhuma resposta do formulário registrada.</span>';
+ for(const a of answers) entries.push({label:a.question,value:String(a.answer)});
+ return entries;
+}
+function registeredFields(l){
+ const entries=registeredFieldEntries(l);
+ return entries.map(e=>detail(e.label,e.value)).join('')||'<span class="muted">Nenhuma resposta do formulário registrada.</span>';
+}
+async function copyLeadInfo(id){
+ const l=getLeads().find(x=>x.id===id);if(!l)return;
+ const entries=registeredFieldEntries(l);
+ if(!entries.length){$('leadActionStatus').textContent='Nenhuma informação para copiar.';return;}
+ const text=entries.map(e=>e.label+'\n'+e.value).join('\n\n');
+ try{
+  if(navigator.clipboard && navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(text);
+  }else{
+   const ta=document.createElement('textarea');
+   ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+   document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  const btn=$('copyLeadInfo');
+  if(btn){
+   btn.textContent='✓ Copiado!';
+   setTimeout(()=>{if($('copyLeadInfo')===btn)btn.textContent='Copiar informações';},1800);
+  }
+  $('leadActionStatus').textContent='Informações copiadas.';
+ }catch{
+  $('leadActionStatus').textContent='Não foi possível copiar automaticamente.';
+ }
 }
 function validLeadStages(form){
  const map=form?.leadStages;
@@ -1780,19 +1813,59 @@ function currentStage(l){
  const stored=storageGet(browserStore('localStorage'),stageKey(l));
  return stages.some(s=>s.id===stored)?stored:l.status;
 }
+const stageMoveSeq=new Map();
+function syncModalStageUI(l){
+ if(!$('modalRoot').open)return;
+ const tagWrap=$('leadStatusWrap');
+ if(tagWrap) tagWrap.innerHTML=statusTag(l);
+ const cur=currentStage(l);
+ const box=$('leadProcesses');
+ if(!box)return;
+ for(const btn of box.querySelectorAll('button[data-stage-id]')){
+  const active=btn.dataset.stageId===cur;
+  btn.disabled=active;
+  btn.className=active?'primary':'secondary';
+ }
+}
 async function moveStage(l,id,inDetails=false){
- if(!stagesFor(l.formId).some(s=>s.id===id))return;
+ const stages=stagesFor(l.formId);
+ const stage=stages.find(s=>s.id===id);
+ if(!stage)return;
+ const seq=(stageMoveSeq.get(l.id)||0)+1;
+ stageMoveSeq.set(l.id,seq);
+ const prevEtapa=l.etapaEquipe;
+ const prevStatus=l.status;
+ const prevFormStages=hasOwn(forms,l.formId)?{...validLeadStages(forms[l.formId])}:null;
+ const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
+ // Atualização imediata na tela para seleção instantânea
+ if(l.responsavel){
+  l.etapaEquipe=id;
+  if(hasOwn(db,id)) l.status=id;
+ }else{
+  if(hasOwn(db,id)){
+   l.status=id;
+   if(hasOwn(forms,l.formId)){
+    const nextMap={...validLeadStages(forms[l.formId])};
+    delete nextMap[l.id];
+    forms[l.formId]={...forms[l.formId],leadStages:nextMap};
+   }
+  }else if(hasOwn(forms,l.formId)){
+   forms[l.formId]={...forms[l.formId],leadStages:{...validLeadStages(forms[l.formId]),[l.id]:id}};
+  }else{
+   storageSet(browserStore('localStorage'),stageKey(l),id);
+  }
+ }
+ if(inDetails) syncModalStageUI(l);
+ renderLeads();
  try{
   if(l.responsavel){
-   const stage=stagesFor(l.formId).find(s=>s.id===id);
    await adminRequest('etapa',{id:l.id,etapa:id,papel:stage.role||id});
-   await loadLeads();if(inDetails)showDetails(l.id);return;
+   return;
   }
-  const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
   await enqueueFormPublish(async ()=>{
+   if(stageMoveSeq.get(l.id)!==seq) return;
    if(hasOwn(db,id)){
     await adminRequest('status',{id:l.id,status:db[id]});
-    l.status=id;
     storageRemove(browserStore('localStorage'),stageKey(l));
     if(hasOwn(forms,l.formId)){
      await loadFormConfig({skipApplySettings:true});
@@ -1806,7 +1879,6 @@ async function moveStage(l,id,inDetails=false){
       forms[l.formId]=updatedForm;
      }
     }
-    await loadLeads();
    }else if(hasOwn(forms,l.formId)){
     await loadFormConfig({skipApplySettings:true});
     const nextMap={...validLeadStages(forms[l.formId]),[l.id]:id};
@@ -1815,12 +1887,18 @@ async function moveStage(l,id,inDetails=false){
     if(!res?.updated)throw Error('A atualização da etapa não foi confirmada.');
     forms[l.formId]=updatedForm;
     storageRemove(browserStore('localStorage'),stageKey(l));
-   }else{
-    storageSet(browserStore('localStorage'),stageKey(l),id);
    }
   });
-  renderLeads();if(inDetails)showDetails(l.id);
- }catch(e){alert('Não foi possível mover o lead: '+e.message);}
+ }catch(e){
+  if(stageMoveSeq.get(l.id)===seq){
+   l.etapaEquipe=prevEtapa;
+   l.status=prevStatus;
+   if(prevFormStages && hasOwn(forms,l.formId)) forms[l.formId]={...forms[l.formId],leadStages:prevFormStages};
+   renderLeads();
+   if(inDetails) syncModalStageUI(l);
+  }
+  alert('Não foi possível mover o lead: '+e.message);
+ }
 }
 function renderBoard(rows,formId){
  const board=$('board');board.replaceChildren();
@@ -1843,7 +1921,7 @@ function renderBoard(rows,formId){
   }
  }
 }
-$('boardToggle').onclick=()=>{const show=$('board').hidden;$('board').hidden=!show;$('leadTable').hidden=show;$('boardToggle').setAttribute('aria-pressed',show);$('boardToggle').textContent=show?'Voltar à lista':'Kanban';renderLeads();};
+$('boardToggle').onclick=()=>{const show=$('board').hidden;$('board').hidden=!show;$('leadTable').hidden=show;$('boardToggle').setAttribute('aria-pressed',show);$('boardToggle').textContent=show?'Ver em lista':'Kanban';renderLeads();};
 $('quickShortcut').onclick=async()=>{
  if(!signedIn||temporaryAccess)return;
  await loadFormConfig();
@@ -1946,16 +2024,17 @@ function showDetails(id){
  const modal=$('modalRoot');
  modal.classList.add('lead-modal');
  modal.innerHTML=`<div class="modal-head"><div><div class="lead-name-row"><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="attendant-pill${l.responsavel?'':' empty-attendant'}">${l.responsavel?'Atendente: '+esc(l.responsavel):'Sem atendente'}</span></div><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
- <div class="lead-top-bar">${statusTag(l)}${attendant?'':'<label class="attendant-picker">Atendente <select id="leadAttendantSelect" aria-label="Escolher atendente"></select></label>'}<div class="lead-processes" id="leadProcesses"></div></div>
+ <div class="lead-top-bar"><span id="leadStatusWrap">${statusTag(l)}</span>${attendant?'':'<label class="attendant-picker">Atendente <select id="leadAttendantSelect" aria-label="Escolher atendente"></select></label>'}<div class="lead-processes" id="leadProcesses"></div></div>
  <div class="lead-modal-body">
-  <div class="lead-modal-col"><h3>Informações cadastradas</h3><div class="detail-grid">${registeredFields(l)}</div></div>
-  <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><p id="leadActionStatus" class="hint" role="status"></p></div>
+  <div class="lead-modal-col"><div class="lead-col-head"><h3>Informações cadastradas</h3><button type="button" class="secondary small" id="copyLeadInfo">Copiar informações</button></div><div class="detail-grid">${registeredFields(l)}</div></div>
+  <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><div class="actions lead-reply-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button></div><p id="leadActionStatus" class="hint" role="status"></p></div>
  </div>
- <div class="actions lead-modal-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button><button class="secondary" id="editCurrentLead">Editar lead</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
+ <div class="actions lead-modal-actions"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
  for(const stage of stagesFor(l.formId)){
-  const button=document.createElement('button');button.textContent=stage.label;button.disabled=currentStage(l)===stage.id;
+  const button=document.createElement('button');button.type='button';button.dataset.stageId=stage.id;button.textContent=stage.label;button.disabled=currentStage(l)===stage.id;
   button.className=button.disabled?'primary':'secondary';button.onclick=()=>moveStage(l,stage.id,true);$('leadProcesses').append(button);
  }
+ $('copyLeadInfo').onclick=()=>copyLeadInfo(id);
  if(!attendant){
   populateLeadAttendantSelect(l);
   if(!teamMembersLoaded){
