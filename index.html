@@ -714,6 +714,7 @@ const defaultConfig = {
  cover:'', next:'Próxima', back:'Voltar', send:'Enviar formulário',
  successTitle:'Formulário enviado!',
  successMessage:'Obrigado pelo interesse. Nossa equipe poderá entrar em contato em breve.',
+ successMessageWeekend:'',
  questions:baseQuestions, extra:[],
  rules:{other:'Outro', entry:'Sim'},
  buttonColor:"#00AE9D",backgroundMode:"solid",gradientEnd:"#003641",gradientAngle:135,extendBanner:false,bannerGlow:true
@@ -1173,7 +1174,8 @@ function renderFormEditor(draft){
  '<div id="extraEditors"></div><p><button type="button" id="addExtra" class="secondary">Adicionar pergunta</button></p>'+
  '<h3>Mensagem final do formulário</h3>'+
  editField('Título da mensagem final','successTitle',draft.successTitle || defaultConfig.successTitle,'maxlength="150" placeholder="Formulário enviado!"')+
- '<div class="field"><label for="edit-successMessage">Texto exibido após o envio</label><textarea id="edit-successMessage" name="successMessage" rows="3" maxlength="500" placeholder="Obrigado pelo interesse. Nossa equipe poderá entrar em contato em breve.">'+esc(draft.successMessage || defaultConfig.successMessage)+'</textarea><p class="hint">Essa mensagem aparece para o cliente assim que ele finalizar este formulário.</p></div>'+
+ '<div class="field"><label for="edit-successMessage">Mensagem para dia de semana (segunda a sexta)</label><textarea id="edit-successMessage" name="successMessage" rows="3" maxlength="500" placeholder="Obrigado pelo interesse. Nossa equipe poderá entrar em contato em breve.">'+esc(draft.successMessage || defaultConfig.successMessage)+'</textarea></div>'+
+ '<div class="field"><label for="edit-successMessageWeekend">Mensagem para final de semana (sábado e domingo)</label><textarea id="edit-successMessageWeekend" name="successMessageWeekend" rows="3" maxlength="500" placeholder="Recebemos seus dados! Como hoje é final de semana, nossa equipe retornará no próximo dia útil.">'+esc(draft.successMessageWeekend || '')+'</textarea><p class="hint">Se deixar em branco, a mensagem de dia de semana também será usada no sábado e domingo.</p></div>'+
  '';
  const btnPicker=$('edit-buttonColor'),btnHex=$('buttonColorHex');
  btnPicker.addEventListener('input',()=>{btnHex.value=btnPicker.value.toUpperCase();});
@@ -1339,7 +1341,8 @@ $('formSettings').onsubmit = async event => {
   cover:editorBanner,background:fields.get('background'),backgroundMode:fields.get('backgroundMode'),gradientEnd:fields.get('gradientEnd'),gradientAngle:Number(fields.get('gradientAngle')),extendBanner:fields.get('extendBanner')==='on',bannerGlow:fields.get('bannerGlow')==='on',imageHeader:true,
   custom:!editorLegacy,next:'Próxima',back:'Voltar',send:'Enviar formulário',
   successTitle:(fields.get('successTitle')||'').trim() || defaultConfig.successTitle,
-  successMessage:(fields.get('successMessage')||'').trim() || defaultConfig.successMessage};
+  successMessage:(fields.get('successMessage')||'').trim() || defaultConfig.successMessage,
+  successMessageWeekend:(fields.get('successMessageWeekend')||'').trim()};
  if(editorLegacy){
   draft.questions=Object.fromEntries(Object.keys(baseQuestions).map(key=>[key,fields.get('legacy-'+key).trim()]));
   draft.rules={other:fields.get('rule-other'),entry:fields.get('rule-entry')};
@@ -1818,8 +1821,17 @@ async function submitLead(form, answers){
   const response=await fetch(supabaseEndpoint(),{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},body:JSON.stringify(row)});
   if(!response.ok){const detail=await response.text();throw new Error(supabaseError(response.status,detail));}
   if(signedIn)await loadLeads();
+  let isWeekend=false;
+  try{
+   const wd=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short'}).format(new Date());
+   isWeekend=wd==='Sat'||wd==='Sun';
+  }catch{
+   const d=new Date().getDay();
+   isWeekend=d===0||d===6;
+  }
+  const chosenMsg=(isWeekend && (config.successMessageWeekend||'').trim()) ? config.successMessageWeekend : (config.successMessage || defaultConfig.successMessage);
   const doneTitle=esc(config.successTitle || defaultConfig.successTitle);
-  const doneMessage=esc(config.successMessage || defaultConfig.successMessage).replace(/\n/g,'<br>');
+  const doneMessage=esc(chosenMsg).replace(/\n/g,'<br>');
   $('formPage').innerHTML=`<div class="form-page"><div class="form-card" style="text-align:center;padding:40px 25px"><div style="font-size:42px;color:var(--green)">✓</div><h1>${doneTitle}</h1><p class="muted">${doneMessage}</p><button class="secondary" onclick="showLeadForm()">Novo formulário</button></div></div>`;
  }catch(err){console.error(err);alert('Não foi possível enviar o formulário. '+(err instanceof TypeError?'Falha de rede ou bloqueio de CORS. Verifique a URL e a conexão.':err.message));if(submitButton){submitButton.disabled=false;submitButton.textContent=config.send;$('backQuestion').disabled=false;}}
 }
