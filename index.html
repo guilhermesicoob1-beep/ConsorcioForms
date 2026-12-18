@@ -473,7 +473,8 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
  </form>
 </dialog>
 <dialog id="teamDialog" class="form-card" aria-labelledby="teamTitle">
- <h2 id="teamTitle">Atendentes</h2><p>O próximo lead vai para quem tem menos cotações. Em caso de empate, recebe quem tem menos leads novos.</p>
+ <h2 id="teamTitle">Atendentes</h2>
+ <div class="lead-top-bar" style="justify-content:space-between;margin:10px 0 12px"><div><b id="autoDistTitle">Distribuição automática: carregando…</b><div id="autoDistHint" class="muted" style="margin-top:2px"></div></div><button type="button" class="secondary small" id="toggleAutoDist" disabled>Carregando…</button></div>
  <p><a class="secondary small" href="?atendente" target="_blank" rel="noopener">Link de acesso dos atendentes</a></p><div id="teamList"></div>
  <form id="resetTeamPass" hidden><h3 id="resetTeamTitle">Redefinir senha</h3><label class="field">Nova senha (mínimo de 10 caracteres)<input id="replacementPassword" type="password" minlength="10" required autocomplete="new-password"></label><button class="primary">Salvar nova senha</button><button type="button" class="secondary" id="cancelReplacement">Cancelar</button></form><h3>Cadastrar atendente</h3>
  <form id="teamForm"><div class="field"><label for="teamUser">Usuário (letras minúsculas, números, ponto, hífen ou sublinhado)</label><input id="teamUser" required minlength="3" maxlength="48" autocomplete="off"></div>
@@ -574,8 +575,48 @@ async function assignLeadAttendant(lead, pessoaId){
  await loadLeads();
  if($('modalRoot').open) showDetails(lead.id);
 }
+let autoDistributionEnabled=true;
+function renderAutoDistControl(){
+ const title=$('autoDistTitle'), hint=$('autoDistHint'), btn=$('toggleAutoDist');
+ if(!title||!hint||!btn)return;
+ title.textContent='Distribuição automática: '+(autoDistributionEnabled?'Ativada':'Desativada');
+ hint.textContent=autoDistributionEnabled
+  ?'Novos leads vão para quem tem menos cotações (empate: menos novos) e cada atendente vê apenas os seus.'
+  :'Novos leads chegam sem atendente fixo e todos os leads aparecem para todos os atendentes.';
+ btn.textContent=autoDistributionEnabled?'Desativar distribuição':'Ativar distribuição';
+ btn.className=autoDistributionEnabled?'secondary small':'primary small';
+ btn.disabled=false;
+}
+async function teamConfigRequest(nextValue=null){
+ const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/crm_equipe_config_v1',{
+  method:'POST',
+  cache:'no-store',
+  headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+  body:JSON.stringify({token:getSessionToken(),distribuicao_auto:nextValue})
+ });
+ if(!response.ok) throw new Error('Falha ao consultar a distribuição automática.');
+ const result=await response.json();
+ if(!result?.updated) throw new Error(result?.message||'Não foi possível atualizar a distribuição automática.');
+ autoDistributionEnabled=result.distribuicao_auto!==false;
+ renderAutoDistControl();
+ return autoDistributionEnabled;
+}
+$('toggleAutoDist').onclick=async()=>{
+ const btn=$('toggleAutoDist');
+ btn.disabled=true;
+ $('teamStatus').textContent='';
+ try{
+  const on=await teamConfigRequest(!autoDistributionEnabled);
+  $('teamStatus').textContent=on
+   ?'Distribuição automática ativada. Novos leads serão distribuídos por menor carga.'
+   :'Distribuição automática desativada. Todos os leads agora aparecem para todos os atendentes.';
+ }catch(err){
+  $('teamStatus').textContent=err.message;
+  btn.disabled=false;
+ }
+};
 async function refreshTeam(){
- const rows=await adminRequest('equipe');
+ const [rows]=await Promise.all([adminRequest('equipe'),teamConfigRequest(null).catch(()=>{})]);
  if(Array.isArray(rows)){teamMembers=rows;teamMembersLoaded=true;}
  if(!$('teamDialog').open)return;
  $('teamList').innerHTML=rows.length?'<table><thead><tr><th>Usuário</th><th>Novos</th><th>Cotações</th><th>Recebimento</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.nome)}</td><td>${Number(r.novos)}</td><td>${Number(r.cotacoes)}</td><td><button class="secondary small" data-person="${esc(r.id)}" data-active="${!r.ativo}">${r.ativo?'Desativar':'Reativar'}</button> <button class="secondary small" data-reset="${esc(r.id)}" data-name="${esc(r.nome)}">Redefinir senha</button></td></tr>`).join('')+'</tbody></table>':'Nenhum atendente cadastrado.';
@@ -1838,7 +1879,7 @@ async function moveStage(l,id,inDetails=false){
  const prevFormStages=hasOwn(forms,l.formId)?{...validLeadStages(forms[l.formId])}:null;
  const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
  // Atualização imediata na tela para seleção instantânea
- if(l.responsavel){
+ if(l.responsavel || attendant){
   l.etapaEquipe=id;
   if(hasOwn(db,id)) l.status=id;
  }else{
@@ -1858,7 +1899,7 @@ async function moveStage(l,id,inDetails=false){
  if(inDetails) syncModalStageUI(l);
  renderLeads();
  try{
-  if(l.responsavel){
+  if(l.responsavel || attendant){
    await adminRequest('etapa',{id:l.id,etapa:id,papel:stage.role||id});
    return;
   }
