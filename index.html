@@ -398,7 +398,7 @@ body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc
 .lead-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .lead-col-head h3{margin:0!important}
 .lead-reply-actions{margin-top:8px}
-body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
+body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#brandSettingsButton,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
 .copy-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.25;background:#0d2b2b;color:#fff;border:1px solid #00ae9d88;box-shadow:0 8px 24px #00000040;opacity:0;pointer-events:none;z-index:2147483647;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,360px);text-align:center}
 .copy-toast.show{opacity:1;transform:translate(-50%,0)}
 .copy-toast.error{background:#7f1d1d;border-color:#f8717188}
@@ -421,10 +421,10 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
 </section>
 
 <section id="appView">
- <header class="topbar"><strong>CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
+ <header class="topbar"><strong id="crmBrandName">CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="brandSettingsButton" type="button">Personalizar nomes</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
  <main class="wrap">
   <div id="dashboard">
-   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="true">Ver em lista</button></div></div>
+   <div class="heading"><div><h1 id="crmPanelTitle">Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="true">Ver em lista</button></div></div>
    <div class="stats">
     <div class="stat"><span>Formulários gerados</span><b id="countGenerated">0</b></div>
     <div class="stat"><span>Respondidos / em atendimento</span><b id="countResponded">0</b></div>
@@ -483,6 +483,15 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
  <form id="teamForm"><div class="field"><label for="teamUser">Usuário (letras minúsculas, números, ponto, hífen ou sublinhado)</label><input id="teamUser" required minlength="3" maxlength="48" autocomplete="off"></div>
  <div class="field"><label for="teamPass">Senha (mínimo de 10 caracteres)</label><input id="teamPass" type="password" required minlength="10" autocomplete="new-password"></div>
  <p id="teamStatus" role="status"></p><div class="actions"><button type="button" class="secondary" id="teamClose">Fechar</button><button class="primary">Cadastrar</button></div></form></dialog>
+<dialog id="brandSettings" class="form-card" aria-labelledby="brandTitle">
+ <h2 id="brandTitle">Personalizar nomes do painel</h2>
+ <form id="brandForm">
+  <div class="field"><label for="brandNameInput">Nome no topo (padrão: CRM)</label><input id="brandNameInput" maxlength="60" placeholder="CRM" required></div>
+  <div class="field"><label for="panelTitleInput">Título do painel (padrão: Painel administrativo)</label><input id="panelTitleInput" maxlength="80" placeholder="Painel administrativo" required></div>
+  <p class="error" id="brandError" role="alert"></p>
+  <div class="actions"><button type="button" class="secondary" id="cancelBrand">Fechar</button><button type="submit" class="primary">Salvar nomes</button></div>
+ </form>
+</dialog>
 <dialog id="accessSettings" class="form-card" aria-labelledby="accessTitle">
  <h2 id="accessTitle">Alterar acesso</h2>
  <form id="accessForm">
@@ -663,7 +672,7 @@ function clearAdminSession(message = ''){
  $('filter').value='all';
  $('excelImportStatus').textContent='';
  closeModal();
- for(const id of ['teamDialog','formList','formEditor','accessSettings','repliesDialog','processDialog','importDialog']){
+ for(const id of ['teamDialog','formList','formEditor','brandSettings','accessSettings','repliesDialog','processDialog','importDialog']){
   if($(id).open) $(id).close();
  }
  $('leadRows').replaceChildren();
@@ -1425,7 +1434,8 @@ accessForm.addEventListener('submit', async event => {
 async function enterDashboard(session){
  attendant=session.atendente===true;
  document.body.classList.toggle('attendant',attendant);
- document.querySelector('#dashboard h1').textContent=attendant?'Meus leads':'Painel administrativo';
+ document.querySelector('#dashboard h1').textContent=attendant?'Meus leads':(crmBranding.panelTitle||'Painel administrativo');
+ applyCrmBranding();
  temporaryAccess = session.temporary === true;
  signedIn=true;$('loginView').style.display='none';$('appView').style.display='block';
  $('password').value='';
@@ -2351,6 +2361,62 @@ const sortFields={urgency:'Urgência',asset:'Bem desejado',intent:'Interesse',na
 const isValidQuickReply=item=>typeof item?.title==='string' && typeof item.body==='string';
 const isValidCustomVariable=item=>typeof item?.key==='string' && typeof item.value==='string';
 const isValidSortRule=item=>item && hasOwn(sortFields,item.field) && ['asc','desc'].includes(item.direction);
+const brandingStorage='crm_branding_v1';
+function readStoredBranding(){
+ try{
+  const raw=storageGet(browserStore('localStorage'),brandingStorage);
+  const parsed=raw?JSON.parse(raw):null;
+  return {
+   brandName:typeof parsed?.brandName==='string' && parsed.brandName.trim()?parsed.brandName.trim():'CRM',
+   panelTitle:typeof parsed?.panelTitle==='string' && parsed.panelTitle.trim()?parsed.panelTitle.trim():'Painel administrativo'
+  };
+ }catch{
+  return {brandName:'CRM',panelTitle:'Painel administrativo'};
+ }
+}
+let crmBranding=readStoredBranding();
+function applyCrmBranding(){
+ const brandName=(crmBranding.brandName||'CRM').trim()||'CRM';
+ const panelTitle=(crmBranding.panelTitle||'Painel administrativo').trim()||'Painel administrativo';
+ const brandEl=$('crmBrandName');
+ if(brandEl) brandEl.textContent=brandName;
+ const titleEl=$('crmPanelTitle')||document.querySelector('#dashboard h1');
+ if(titleEl) titleEl.textContent=attendant?'Meus leads':panelTitle;
+}
+applyCrmBranding();
+const brandSettings=$('brandSettings');
+const brandForm=$('brandForm');
+if($('brandSettingsButton') && brandSettings && brandForm){
+ $('brandSettingsButton').addEventListener('click',()=>{
+  $('brandError').textContent='';
+  $('brandNameInput').value=crmBranding.brandName||'CRM';
+  $('panelTitleInput').value=crmBranding.panelTitle||'Painel administrativo';
+  brandSettings.showModal();
+  $('brandNameInput').focus();
+ });
+ $('cancelBrand').addEventListener('click',()=>brandSettings.close());
+ brandSettings.addEventListener('click',e=>{
+  if(e.target!==brandSettings)return;
+  if(e.clientX===0&&e.clientY===0)return;
+  const r=brandSettings.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) brandSettings.close();
+ });
+ brandForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const brandName=$('brandNameInput').value.trim();
+  const panelTitle=$('panelTitleInput').value.trim();
+  if(!brandName||!panelTitle){
+   $('brandError').textContent='Preencha os dois nomes.';
+   return;
+  }
+  crmBranding={brandName,panelTitle};
+  storageSet(browserStore('localStorage'),brandingStorage,JSON.stringify(crmBranding));
+  applyCrmBranding();
+  brandSettings.close();
+  showCopyToast('Nomes atualizados!');
+  await syncCrmSettingsToSupabase();
+ });
+}
 let quickReplies=readStoredList(replyStorage,[],isValidQuickReply);
 let sortRules=readStoredList(sortStorage,defaultSort(),isValidSortRule);
 let customVariables=readStoredList(variableStorage,[],isValidCustomVariable);
@@ -2388,6 +2454,14 @@ function applyRemoteCrmSettings(settings){
   sortRules=validRules.length?validRules:defaultSort();
   storageSet(browserStore('localStorage'),sortStorage,JSON.stringify(sortRules));
  }
+ if(typeof settings.brandName==='string' || typeof settings.panelTitle==='string'){
+  crmBranding={
+   brandName:(typeof settings.brandName==='string' && settings.brandName.trim())?settings.brandName.trim():crmBranding.brandName,
+   panelTitle:(typeof settings.panelTitle==='string' && settings.panelTitle.trim())?settings.panelTitle.trim():crmBranding.panelTitle
+  };
+  storageSet(browserStore('localStorage'),brandingStorage,JSON.stringify(crmBranding));
+  applyCrmBranding();
+ }
  lastAppliedSettingsAt=ts||Date.now();
  renderSortRules();
  if($('repliesDialog')?.open){
@@ -2422,7 +2496,9 @@ async function syncCrmSettingsToSupabase(){
     updatedAt,
     quickReplies:cloneData(quickReplies),
     customVariables:cloneData(customVariables),
-    sortRules:cloneData(sortRules)
+    sortRules:cloneData(sortRules),
+    brandName:crmBranding.brandName,
+    panelTitle:crmBranding.panelTitle
    };
    const updatedForm={...forms[targetId],crmSettings:payload};
    const res=await adminRequest('form_publish',{id:targetId,form:updatedForm});
