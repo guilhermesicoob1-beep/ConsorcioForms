@@ -1806,8 +1806,13 @@ async function submitLead(form, answers){
 }
 
 function stageRole(label){
- const key=String(label).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
- return ({novo:'new',leadnovo:'new',novolead:'new',cotacao:'quote',email:'email',ematendimento:'service'})[key];
+ const key=String(label||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+ const exact=({novo:'new',leadnovo:'new',novolead:'new',cotacao:'quote',email:'email',ematendimento:'service',atendimento:'service'})[key];
+ if(exact)return exact;
+ if(key.includes('atendimento'))return 'service';
+ if(key.includes('email'))return 'email';
+ if(key.includes('cotacao'))return 'quote';
+ return undefined;
 }
 function stagesFor(id){
  const form=forms[id]||{};
@@ -1944,8 +1949,9 @@ async function moveStage(l,id,inDetails=false){
  const prevStatus=l.status;
  const prevFormStages=hasOwn(forms,l.formId)?{...validLeadStages(forms[l.formId])}:null;
  const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
+ const useTeamStage=!!(l.responsavel || attendant || l.etapaEquipe);
  // Atualização imediata na tela para seleção instantânea
- if(l.responsavel || attendant){
+ if(useTeamStage){
   l.etapaEquipe=id;
   if(hasOwn(db,id)) l.status=id;
  }else{
@@ -1965,7 +1971,7 @@ async function moveStage(l,id,inDetails=false){
  if(inDetails) syncModalStageUI(l);
  renderLeads();
  try{
-  if(l.responsavel || attendant){
+  if(useTeamStage){
    await adminRequest('etapa',{id:l.id,etapa:id,papel:stage.role||id});
    return;
   }
@@ -2191,13 +2197,13 @@ function whatsappPhone(lead){
  return /^\d{2}$/.test(ddd) && /^\d{8,9}$/.test(phone) ? '55'+ddd+phone : '';
 }
 async function openWhatsApp(id,action){
- const lead=getLeads().find(item=>item.id===id);
+ const lead=getLeads().find(item=>String(item.id)===String(id));
  if(!lead)return;
  const phone=whatsappPhone(lead);
  if(!phone)return;
  const sending=action==='send';
  const message=sending?selectedMessage(lead):'';
- $('leadActionStatus').replaceChildren();
+ if($('leadActionStatus')) $('leadActionStatus').replaceChildren();
  const url='https://wa.me/'+phone+(message?'?text='+encodeURIComponent(message):'');
  const tab=window.open('about:blank','_blank');
  if(!tab){
@@ -2205,26 +2211,32 @@ async function openWhatsApp(id,action){
   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
   link.textContent=sending?'Continuar envio no WhatsApp':'Abrir conversa no WhatsApp';
   if(sending)link.addEventListener('click',()=>advanceAfterMessage(lead),{once:true});
-  $('leadActionStatus').replaceChildren('A abertura automática foi bloqueada. ',link);
+  if($('leadActionStatus')) $('leadActionStatus').replaceChildren('A abertura automática foi bloqueada. ',link);
   return;
  }
+ const advancePromise=sending?advanceAfterMessage(lead):null;
  try{
-  tab.opener=null;
   tab.location.href=url;
+  try{tab.opener=null;}catch{}
  }catch{
-  tab.close();
-  $('leadActionStatus').textContent='Não foi possível abrir o WhatsApp.';
+  try{tab.close();}catch{}
+  if($('leadActionStatus')) $('leadActionStatus').textContent='Não foi possível abrir o WhatsApp.';
   return;
  }
- if(sending)await advanceAfterMessage(lead);
+ if(advancePromise)await advancePromise;
 }
 async function advanceAfterMessage(lead){
  const stages=stagesFor(lead.formId);
  const active=stages.find(stage=>stage.id===currentStage(lead));
- const targetRole=active?.role==='new'?'quote':active?.role==='email'?'service':null;
+ const activeRole=active?.role||stageRole(active?.label);
+ const targetRole=activeRole==='new'?'quote':activeRole==='email'?'service':null;
  if(!targetRole)return;
- const next=stages.find(stage=>stage.role===targetRole);
- if(next)await moveStage(lead,next.id,true);
+ const next=stages.find(stage=>(stage.role||stageRole(stage.label))===targetRole);
+ if(next){
+  const p=moveStage(lead,next.id,true);
+  showCopyToast('Etapa alterada para '+next.label);
+  await p;
+ }
 }
 async function copyMessage(id){
  const lead=getLeads().find(item=>String(item.id)===String(id));
