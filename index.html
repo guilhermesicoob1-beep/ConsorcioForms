@@ -407,6 +407,7 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=379025606710658&ev=PageView&noscript=1" alt="" /></noscript>
 <section id="loginView">
  <div class="login-card">
   <div class="brand">GESTÃO COMERCIAL</div><h1>Acesso ao CRM</h1>
@@ -862,7 +863,35 @@ function leadFieldFromHistory(answers,role){
 const seguroFormId = 'c258865a-3d97-4bcc-a56d-32a94d92c5e1';
 const formLinkParams = new URLSearchParams(location.search);
 const publicFormId = formLinkParams.get('form') ?? decodeShortFormId(formLinkParams.get('f'));
-const isPublicFormLink = formLinkParams.has('form') || formLinkParams.has('f');
+const isPublicFormLink = (formLinkParams.has('form') || formLinkParams.has('f')) && !formLinkParams.has('admin') && !formLinkParams.has('atendente');
+const META_PIXEL_ID = '379025606710658';
+let metaPixelInitialized = false;
+let leadSubmitInFlight = false;
+let leadPixelTracked = false;
+function initMetaPixel(){
+ if(!isPublicFormLink || metaPixelInitialized) return;
+ metaPixelInitialized = true;
+ !function(f,b,e,v,n,t,s){
+  if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s);
+ }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+ window.fbq('init', META_PIXEL_ID);
+ window.fbq('track', 'PageView');
+}
+function trackMetaLead(eventId){
+ if(!isPublicFormLink || leadPixelTracked) return;
+ initMetaPixel();
+ if(typeof window.fbq !== 'function') return;
+ leadPixelTracked = true;
+ const params = new URLSearchParams(location.search);
+ const slug = (params.get('f') || params.get('form') || publicFormId || 'principal').trim();
+ const formName = (config.title || 'Formulário').trim();
+ window.fbq('track', 'Lead', { content_name: formName, content_category: slug }, { eventID: eventId });
+}
 
 function decodeShortFormId(code){
  if(code==='seguro' || code==='cotacao') return seguroFormId;
@@ -1515,9 +1544,21 @@ if(isPublicFormLink){
  if(getSessionToken()) adminRequest('session').then(session=>session.active?enterDashboard(session):undefined)
   .catch(error=>{$('loginError').textContent=error.message;});
 }
-function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden');$('formPage').classList.remove('hidden');$('formPage').innerHTML=`
- <div class="form-page"><header class="form-hero"><a class="secondary small" style="display:inline-block;margin-bottom:16px" href="?admin">Área administrativa</a><div class="brand">CONSÓRCIO</div><h1>${esc(config.title)}</h1><p>${esc(config.subtitle)}</p></header><div class="form-card">
- <div class="public-card-heading"><h1>${esc(config.title || "Fale com a gente")}</h1><p>${esc(config.subtitle || "Informe seus dados e conte seu interesse.")}</p></div>
+function showLeadForm(){
+ initMetaPixel();
+ leadSubmitInFlight=false;
+ leadPixelTracked=false;
+ activePage='form';$('dashboard').classList.add('hidden');$('formPage').classList.remove('hidden');
+ const isSeguroForm=publicFormId===seguroFormId;
+ const displaySubtitle=isSeguroForm
+  ? 'Preencha seus dados e nossa equipe entra em contato com a sua cotação de Seguro Auto.'
+  : (config.subtitle || 'Informe seus dados e conte seu interesse.');
+ const displayFooter=isSeguroForm
+  ? 'Cotação sujeita à análise e às condições da seguradora.'
+  : (config.footerNote || 'Atendimento sujeito à análise e às condições do grupo de consórcio.');
+ $('formPage').innerHTML=`
+ <div class="form-page"><header class="form-hero"><a class="secondary small" style="display:inline-block;margin-bottom:16px" href="?admin">Área administrativa</a><div class="brand">${isSeguroForm?'SEGURO AUTO':'CONSÓRCIO'}</div><h1>${esc(config.title)}</h1><p>${esc(displaySubtitle)}</p></header><div class="form-card">
+ <div class="public-card-heading"><h1>${esc(config.title || "Fale com a gente")}</h1><p>${esc(displaySubtitle)}</p></div>
  <form id="leadForm">
   <div class="section"><div class="field"><label>Nome completo *</label><input name="name" required placeholder="Digite seu nome"></div>
   <div class="field"><label>Telefone com DDD *</label><div class="two"><input name="ddd" inputmode="numeric" maxlength="2" pattern="[0-9]{2}" placeholder="DDD" required aria-label="DDD"><input name="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{8,9}" placeholder="Número de telefone" required aria-label="Número de telefone"></div><div class="hint">Informe o DDD separado do número.</div></div></div>
@@ -1534,7 +1575,7 @@ function showLeadForm(){activePage='form';$('dashboard').classList.add('hidden')
    <button type="button" class="secondary" id="backQuestion">Voltar</button>
    <button type="button" class="primary" id="nextQuestion">Próxima</button>
   </div>
- </form></div><div class="footer-note">Atendimento sujeito à análise e às condições do grupo de consórcio.</div></div>`;
+ </form></div><div class="footer-note">${esc(displayFooter)}</div></div>`;
  const form = $('leadForm');
  if(config.custom) form.querySelectorAll('.section').forEach(section=>section.remove());
  {
@@ -1811,6 +1852,8 @@ function legacyLeadRow(fd){
  return {name:lead.name,ddd:lead.ddd,phone:lead.phone,asset:fd.get('asset'),asset_other:fd.get('asset')==='Outro'?lead.asset:null,asset_price:lead.value,has_entry:lead.hasEntry,entry_amount:lead.entry,urgency:storedUrgency(lead.urgency),knows_consorcio:lead.knows,intent:lead.intent,status:'Novo'}; 
 }
 async function submitLead(form, answers){
+ if(leadSubmitInFlight) return;
+ leadSubmitInFlight=true;
  const fd=new FormData(form);
  const submitButton=$('nextQuestion');if(submitButton){submitButton.disabled=true;submitButton.textContent='Enviando...';$('backQuestion').disabled=true;}
  try{
@@ -1820,6 +1863,8 @@ async function submitLead(form, answers){
   if(publicFormId && publicFormId!=='principal') row.form_id=publicFormId;
   const response=await fetch(supabaseEndpoint(),{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Prefer':'return=minimal'},body:JSON.stringify(row)});
   if(!response.ok){const detail=await response.text();throw new Error(supabaseError(response.status,detail));}
+  const eventId=(typeof crypto!=='undefined' && typeof crypto.randomUUID==='function') ? crypto.randomUUID() : makeId();
+  trackMetaLead(eventId);
   if(signedIn)await loadLeads();
   let isWeekend=false;
   try{
@@ -1833,7 +1878,7 @@ async function submitLead(form, answers){
   const doneTitle=esc(config.successTitle || defaultConfig.successTitle);
   const doneMessage=esc(chosenMsg).replace(/\n/g,'<br>');
   $('formPage').innerHTML=`<div class="form-page"><div class="form-card" style="text-align:center;padding:40px 25px"><div style="font-size:42px;color:var(--green)">✓</div><h1>${doneTitle}</h1><p class="muted">${doneMessage}</p><button class="secondary" onclick="showLeadForm()">Novo formulário</button></div></div>`;
- }catch(err){console.error(err);alert('Não foi possível enviar o formulário. '+(err instanceof TypeError?'Falha de rede ou bloqueio de CORS. Verifique a URL e a conexão.':err.message));if(submitButton){submitButton.disabled=false;submitButton.textContent=config.send;$('backQuestion').disabled=false;}}
+ }catch(err){leadSubmitInFlight=false;console.error(err);alert('Não foi possível enviar o formulário. '+(err instanceof TypeError?'Falha de rede ou bloqueio de CORS. Verifique a URL e a conexão.':err.message));if(submitButton){submitButton.disabled=false;submitButton.textContent=config.send;$('backQuestion').disabled=false;}}
 }
 
 function stageRole(label){
