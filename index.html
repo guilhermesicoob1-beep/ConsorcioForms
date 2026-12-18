@@ -386,7 +386,13 @@ body.crm-dark .attendant-pill.empty-attendant{background:#253a3e;color:#9eb3af}
 body.crm-dark .lead-top-bar{background:#192f33;border-color:#2f4a4d}
 body.crm-dark .attendant-picker select{background:#142529;color:#e8f2f0;border-color:#355257}
 @media(max-width:820px){.lead-modal-body{grid-template-columns:1fr}}
-body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
+.form-filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.form-filter-btn{background:var(--white);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
+.form-filter-btn:hover{border-color:var(--green)}
+.form-filter-btn.active{background:#13733d;color:#fff;border-color:#13733d}
+body.crm-dark .form-filter-btn{background:#192f33;color:#e8f2f0;border-color:#2f4a4d}
+body.crm-dark .form-filter-btn.active{background:#178a4b;color:#fff;border-color:#178a4b}
+body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -409,7 +415,7 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButt
  <header class="topbar"><strong>CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
  <main class="wrap">
   <div id="dashboard">
-   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="false">Kanban</button></div></div>
+   <div class="heading"><div><h1>Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="false">Kanban</button></div></div>
    <div class="stats">
     <div class="stat"><span>Formulários gerados</span><b id="countGenerated">0</b></div>
     <div class="stat"><span>Respondidos / em atendimento</span><b id="countResponded">0</b></div>
@@ -418,8 +424,10 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButt
    </div>
    <div class="panel" style="margin-bottom:14px"><b>Relatório de formulários</b><p class="muted" style="margin-bottom:0">Os indicadores são atualizados automaticamente conforme os formulários são enviados e os leads são movimentados.</p></div>
    <div class="heading" style="margin:22px 0 12px"><div><h2 style="font-size:19px;margin:0">Leads recebidos</h2><div class="muted">Defina a prioridade dos critérios e a direção da ordenação.</div></div></div>
-   <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filterForm" aria-label="Filtrar por formulário" onchange="renderLeads()"><option value="">Todos os formulários</option></select><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
-   <div class="import-panel"><div class="heading"><div><b>Importar leads do Excel</b><p class="muted" style="margin:6px 0 0">Baixe o modelo, preencha os contatos e importe uma planilha .xlsx ou .xls.</p></div></div><div class="field" style="max-width:460px"><label for="importTargetForm">Formulário de destino dos leads</label><select id="importTargetForm" aria-label="Selecionar formulário para importar"><option value="">Selecione um formulário</option></select><p class="hint">Todos os leads desta planilha serão vinculados ao formulário escolhido.</p></div><div class="actions"><button class="secondary" type="button" onclick="downloadLeadTemplate()">↓ Baixar modelo Excel</button><button class="primary" id="importExcelButton" type="button" onclick="chooseLeadExcel()">↑ Importar planilha</button><input type="file" id="leadExcelFile" accept=".xlsx,.xls" hidden onchange="importLeadExcel(this)"></div><p id="excelImportStatus" class="hint" role="status"></p></div><div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
+   <input type="hidden" id="filterForm" value="">
+   <div id="formFilterButtons" class="form-filter-bar" role="group" aria-label="Filtrar por formulário"></div>
+   <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
+   <div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
    <p id="leadLoadStatus" class="hint" role="status"></p><div id="board" hidden></div><div id="leadTable" class="table-wrap"><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
   </div>
   <div id="formPage" class="hidden"></div>
@@ -440,6 +448,14 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#settingsButt
  <form id="processForm"><label class="field">Formulário<select id="processFormId" required></select></label>
  <div id="stageFields"></div><button class="secondary" type="button" id="addStage">Adicionar processo</button>
  <p id="processError" role="status"></p><div class="actions"><button type="button" class="secondary" id="cancelProcess">Fechar</button><button type="submit" class="primary" id="saveProcesses">Salvar processos</button></div></form>
+</dialog>
+<dialog id="importDialog" class="form-card tools-dialog" aria-labelledby="importHeading">
+ <div class="modal-head"><h2 id="importHeading">Importar leads do Excel</h2><button class="close" type="button" aria-label="Fechar" id="closeImportDialog">✕</button></div>
+ <p class="muted" style="margin:6px 0 14px">Baixe o modelo, preencha os contatos e importe uma planilha .xlsx ou .xls.</p>
+ <div class="field"><label for="importTargetForm">Formulário de destino dos leads</label><select id="importTargetForm" aria-label="Selecionar formulário para importar"><option value="">Selecione um formulário</option></select><p class="hint">Todos os leads desta planilha serão vinculados ao formulário escolhido.</p></div>
+ <div class="actions"><button class="secondary" type="button" onclick="downloadLeadTemplate()">↓ Baixar modelo Excel</button><button class="primary" id="importExcelButton" type="button" onclick="chooseLeadExcel()">↑ Importar planilha</button><input type="file" id="leadExcelFile" accept=".xlsx,.xls" hidden onchange="importLeadExcel(this)"></div>
+ <p id="excelImportStatus" class="hint" role="status"></p>
+ <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="cancelImportDialog">Fechar</button></div>
 </dialog>
 <dialog id="formEditor" class="form-card" aria-labelledby="formEditorTitle" style="max-height:85vh;overflow:auto">
  <h2 id="formEditorTitle">Criar e editar formulário</h2><div class="editor-steps"><span>01 · Aparência</span><span>02 · Perguntas</span><span>03 · Publicação</span></div>
@@ -595,10 +611,9 @@ function clearAdminSession(message = ''){
  leadsCache = [];
  $('search').value='';
  $('filter').value='all';
- $('filterForm').value='';
  $('excelImportStatus').textContent='';
  closeModal();
- for(const id of ['teamDialog','formList','formEditor','accessSettings','repliesDialog','processDialog']){
+ for(const id of ['teamDialog','formList','formEditor','accessSettings','repliesDialog','processDialog','importDialog']){
   if($(id).open) $(id).close();
  }
  $('leadRows').replaceChildren();
@@ -705,16 +720,58 @@ function getLeadColumnValue(lead,col){
  const a=(lead.answers||[]).find(a=>a.role===col.key);
  return a?.answer||'';
 }
-function updateFormFilter(){
- const filter=$('filterForm'), selected=filter.value;
- const entries=Object.entries(forms||{}).map(([id,form])=>[id,form.title || defaultConfig.title]);
- const key=JSON.stringify(entries);
- if(filter.dataset.optionsKey===key)return;
- filter.dataset.optionsKey=key;
- filter.replaceChildren(new Option('Todos os formulários',''));
- for(const [id,label] of entries) filter.add(new Option(label,id));
- if(hasOwn(forms,selected)) filter.value=selected;
+const selectedFormFilterKey='crm_selected_form_filter_v1';
+function getSavedFormFilter(){
+ return storageGet(browserStore('localStorage'),selectedFormFilterKey)||'';
 }
+function selectFormFilter(id){
+ const next=id && hasOwn(forms,id)?id:'';
+ $('filterForm').value=next;
+ storageSet(browserStore('localStorage'),selectedFormFilterKey,next);
+ renderFormFilterButtons();
+ renderLeads();
+}
+function renderFormFilterButtons(){
+ const container=$('formFilterButtons');
+ if(!container)return;
+ const active=$('filterForm').value||'';
+ const entries=[['','Todos os formulários'],...Object.entries(forms||{}).map(([id,form])=>[id,form.title || defaultConfig.title])];
+ container.replaceChildren();
+ for(const [id,label] of entries){
+  const btn=document.createElement('button');
+  btn.type='button';
+  const isActive=active===id;
+  btn.className='form-filter-btn'+(isActive?' active':'');
+  btn.textContent=label;
+  btn.setAttribute('aria-pressed',String(isActive));
+  btn.onclick=()=>selectFormFilter(id);
+  container.append(btn);
+ }
+}
+function updateFormFilter(){
+ const filter=$('filterForm');
+ const saved=getSavedFormFilter();
+ const selected=saved && hasOwn(forms,saved) ? saved : (filter.value && hasOwn(forms,filter.value) ? filter.value : '');
+ filter.value=selected;
+ renderFormFilterButtons();
+}
+$('importShortcut').onclick=async()=>{
+ if(!signedIn||temporaryAccess)return;
+ await loadFormConfig();
+ if(!signedIn||temporaryAccess)return;
+ refreshImportFormSelect();
+ if($('filterForm').value && forms[$('filterForm').value]) $('importTargetForm').value=$('filterForm').value;
+ $('excelImportStatus').textContent='';
+ $('importDialog').showModal();
+};
+$('closeImportDialog').onclick=()=>$('importDialog').close();
+$('cancelImportDialog').onclick=()=>$('importDialog').close();
+$('importDialog').addEventListener('click',event=>{
+ if(event.target!==event.currentTarget)return;
+ if(event.clientX===0&&event.clientY===0)return;
+ const rect=event.currentTarget.getBoundingClientRect();
+ if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom) $('importDialog').close();
+});
 function normalizeQuestionLabel(label){
  return String(label||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 }
