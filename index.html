@@ -901,27 +901,20 @@ function showCopyToast(message,isError=false){
  clearTimeout(copyToastTimer);
  copyToastTimer=setTimeout(()=>{toast.classList.remove('show');},2200);
 }
-async function copyTextToClipboard(text){
- if(navigator.clipboard && typeof navigator.clipboard.writeText==='function'){
-  try{
-   await navigator.clipboard.writeText(text);
-   return true;
-  }catch{}
- }
+function copySyncViaTextarea(text){
  try{
   const openDialogs=[...document.querySelectorAll('dialog[open]')];
   const host=openDialogs.length?openDialogs[openDialogs.length-1]:document.body;
   const active=document.activeElement;
   const ta=document.createElement('textarea');
   ta.value=text;
-  ta.setAttribute('readonly','');
-  ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;font-size:16px;';
-  host.append(ta);
+  ta.style.cssText='position:fixed;top:0;left:-9999px;width:2em;height:2em;padding:0;border:0;outline:none;box-shadow:none;background:transparent;font-size:16px;';
+  host.appendChild(ta);
   ta.focus({preventScroll:true});
   ta.select();
   ta.setSelectionRange(0,text.length);
   const ok=document.execCommand('copy');
-  ta.remove();
+  host.removeChild(ta);
   if(active && typeof active.focus==='function'){
    try{active.focus({preventScroll:true});}catch{}
   }
@@ -929,6 +922,17 @@ async function copyTextToClipboard(text){
  }catch{
   return false;
  }
+}
+async function copyTextToClipboard(text){
+ if(!text)return false;
+ if(copySyncViaTextarea(text))return true;
+ if(navigator.clipboard && typeof navigator.clipboard.writeText==='function'){
+  try{
+   await navigator.clipboard.writeText(text);
+   return true;
+  }catch{}
+ }
+ return false;
 }
 async function copyFormLink(url){
  const ok=await copyTextToClipboard(url);
@@ -1870,8 +1874,15 @@ function registeredFields(l){
  return entries.map(e=>detail(e.label,e.value)).join('')||'<span class="muted">Nenhuma resposta do formulário registrada.</span>';
 }
 async function copyLeadInfo(id){
- const l=getLeads().find(x=>String(x.id)===String(id));if(!l)return;
- const entries=registeredFieldEntries(l);
+ const l=getLeads().find(x=>String(x.id)===String(id));
+ let entries=l?registeredFieldEntries(l):[];
+ if(!entries.length){
+  const nodes=[...document.querySelectorAll('#modalRoot .detail-grid .detail')];
+  entries=nodes.map(el=>({
+   label:(el.querySelector('small')?.textContent||'').trim(),
+   value:(el.querySelector('b')?.textContent||'').trim()
+  })).filter(e=>e.label||e.value);
+ }
  if(!entries.length){
   if($('leadActionStatus')) $('leadActionStatus').textContent='Nenhuma informação para copiar.';
   showCopyToast('Nenhuma informação para copiar.',true);
@@ -1889,7 +1900,8 @@ async function copyLeadInfo(id){
   showCopyToast('Informações copiadas!');
  }else{
   if($('leadActionStatus')) $('leadActionStatus').textContent='Não foi possível copiar automaticamente.';
-  showCopyToast('Não foi possível copiar.',true);
+  showCopyToast('Não foi possível copiar automaticamente.',true);
+  prompt('Copie as informações do lead:',text);
  }
 }
 function validLeadStages(form){
