@@ -433,6 +433,13 @@ body.crm-dark .lead-stage-times{background:#142529;border-color:#2f4a4d}
 .dist-controls .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .dist-controls select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text);font-size:13px;font-weight:600}
 body.crm-dark .dist-controls select{background:#142529;color:#e8f2f0;border-color:#355257}
+.export-stage-presets{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.export-stage-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.export-stage-opt{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.export-stage-opt:has(input:checked){border-color:#00AE9D;background:#e6f4ee;color:#0d3c2e}
+.export-stage-opt input{margin:0;accent-color:#00AE9D}
+body.crm-dark .export-stage-opt{background:#142529;border-color:#2f4a4d;color:#d6e7e4}
+body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-color:#00AE9D;color:#9cf0cf}
 .copy-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.25;background:#0d2b2b;color:#fff;border:1px solid #00ae9d88;box-shadow:0 8px 24px #00000040;opacity:0;pointer-events:none;z-index:2147483647;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,360px);text-align:center}
 .copy-toast.show{opacity:1;transform:translate(-50%,0)}
 .copy-toast.error{background:#7f1d1d;border-color:#f8717188}
@@ -544,9 +551,10 @@ body.crm-dark .dist-controls select{background:#142529;color:#e8f2f0;border-colo
 </dialog>
 <dialog id="exportDialog" class="form-card tools-dialog" aria-labelledby="exportHeading">
  <div class="modal-head"><h2 id="exportHeading">Exportar leads em planilha</h2><button class="close" type="button" aria-label="Fechar" id="closeExportDialog">✕</button></div>
- <p class="muted" style="margin:6px 0 14px">Gera uma planilha Excel (.xlsx) organizada com todas as informações preenchidas em cada lead.</p>
- <div class="field"><label for="exportScope">Quais leads exportar</label><select id="exportScope" aria-label="Escolher quais leads exportar"><option value="new" selected>Somente novos leads</option><option value="filtered">Leads exibidos nos filtros atuais</option><option value="all">Todos os leads</option></select></div>
+ <p class="muted" style="margin:6px 0 14px">Escolha o formulário e marque exatamente quais etapas do processo deseja exportar para a planilha Excel (.xlsx).</p>
  <div class="field"><label for="exportTargetForm">Formulário</label><select id="exportTargetForm" aria-label="Selecionar formulário para exportar"><option value="">Todos os formulários (1 aba por formulário)</option></select></div>
+ <div class="field"><label>Etapas do processo para exportar</label><div class="export-stage-presets"><button type="button" class="secondary small" data-export-preset="new">Só novos</button><button type="button" class="secondary small" data-export-preset="open">Em aberto</button><button type="button" class="secondary small" data-export-preset="all">Todas as etapas</button><button type="button" class="secondary small" data-export-preset="none">Limpar</button></div><div id="exportStagesList" class="export-stage-list" role="group" aria-label="Selecionar etapas do processo para exportar"></div></div>
+ <label id="exportSearchWrap" class="export-stage-opt" style="margin:6px 0 10px" hidden><input type="checkbox" id="exportUseSearch"> Aplicar também a busca atual do painel</label>
  <p id="exportSummary" class="hint" role="status"></p>
  <div class="actions" style="margin-top:14px"><button type="button" class="secondary" id="cancelExportDialog">Fechar</button><button type="button" class="primary" id="confirmExportExcel">↓ Baixar planilha (.xlsx)</button></div>
 </dialog>
@@ -942,21 +950,86 @@ function refreshExportFormSelect(){
  for(const [id,label] of entries)sel.add(new Option(label,id));
  if(hasOwn(forms,previous))sel.value=previous;
 }
-function getLeadsForExport(){
- const scope=$('exportScope')?.value||'new';
+function exportStageKey(stageId,label){
+ if(stageId==='new' || stageId==='closed' || stageId==='responded') return stageId;
+ const norm=normalizeQuestionLabel(label||stageId);
+ return norm || String(stageId||'new');
+}
+function leadExportStageKey(lead){
+ const stageId=currentStage(lead);
+ const stage=stagesFor(lead.formId).find(s=>s.id===stageId);
+ return exportStageKey(stageId,stage?.label||stageId);
+}
+function getAvailableExportStages(formId){
+ const formIds=formId?[formId]:[...new Set([...Object.keys(forms||{}),...getLeads().map(l=>l.formId)])];
+ const map=new Map();
+ for(const fid of formIds){
+  for(const stage of stagesFor(fid)){
+   const key=exportStageKey(stage.id,stage.label);
+   if(!map.has(key)){
+    map.set(key,{
+     key,
+     label:stage.label||stage.id,
+     isNew:stage.id==='new' || stage.role==='new',
+     isClosed:stage.id==='closed'
+    });
+   }
+  }
+ }
+ return [...map.values()];
+}
+function getSelectedExportStageKeys(){
+ const boxes=document.querySelectorAll('#exportStagesList input[type="checkbox"]:checked');
+ return new Set([...boxes].map(b=>b.value));
+}
+function renderExportStageOptions(preset=null){
+ const container=$('exportStagesList');
+ if(!container) return;
  const formId=$('exportTargetForm')?.value||'';
- let list=getLeads().filter(l=>!formId || l.formId===formId);
- if(scope==='new'){
-  list=list.filter(isNewLead);
- }else if(scope==='filtered'){
+ const prevSelected=preset?null:getSelectedExportStageKeys();
+ const available=getAvailableExportStages(formId);
+ const scopedLeads=getLeads().filter(l=>!formId || l.formId===formId);
+ const counts=new Map();
+ for(const l of scopedLeads){
+  const k=leadExportStageKey(l);
+  counts.set(k,(counts.get(k)||0)+1);
+ }
+ container.replaceChildren();
+ for(const st of available){
+  let checked=false;
+  if(preset==='new') checked=st.isNew;
+  else if(preset==='open') checked=!st.isClosed;
+  else if(preset==='all') checked=true;
+  else if(preset==='none') checked=false;
+  else if(prevSelected) checked=prevSelected.has(st.key);
+  const label=document.createElement('label');
+  label.className='export-stage-opt';
+  const cb=document.createElement('input');
+  cb.type='checkbox';
+  cb.value=st.key;
+  cb.checked=checked;
+  cb.addEventListener('change',updateExportSummary);
+  const count=counts.get(st.key)||0;
+  label.append(cb,document.createTextNode(`${st.label} (${count})`));
+  container.append(label);
+ }
+ const hasSearch=!!($('search')?.value||'').trim();
+ if($('exportSearchWrap')) $('exportSearchWrap').hidden=!hasSearch;
+ if(!hasSearch && $('exportUseSearch')) $('exportUseSearch').checked=false;
+ updateExportSummary();
+}
+function getLeadsForExport(){
+ const formId=$('exportTargetForm')?.value||'';
+ const selectedKeys=getSelectedExportStageKeys();
+ if(!selectedKeys.size) return [];
+ let list=getLeads().filter(l=>(!formId || l.formId===formId) && selectedKeys.has(leadExportStageKey(l)));
+ if($('exportUseSearch')?.checked){
   const query=($('search')?.value||'').trim();
   const nameQuery=normalizeQuestionLabel(query);
   const phoneQuery=query.replace(/\D/g,'');
   const phoneSearch=phoneQuery && /^[+\d().\s-]+$/.test(query);
-  const filter=$('filter')?.value||'all';
   list=list.filter(lead=>!query || (nameQuery && normalizeQuestionLabel(lead.name).includes(nameQuery))
    || (phoneSearch && (String(lead.ddd)+lead.phone).includes(phoneQuery)));
-  if(filter!=='all') list=list.filter(l=>l.status===filter);
  }
  return [...list].sort(compareLeads);
 }
@@ -964,17 +1037,21 @@ function updateExportSummary(){
  const summary=$('exportSummary');
  const btn=$('confirmExportExcel');
  if(!summary||!btn)return;
+ const selectedKeys=getSelectedExportStageKeys();
+ if(!selectedKeys.size){
+  summary.textContent='Selecione pelo menos uma etapa do processo para exportar.';
+  btn.disabled=true;
+  return;
+ }
  const rows=getLeadsForExport();
- const scope=$('exportScope')?.value||'new';
- const scopeLabel=scope==='new'?'novo(s)':scope==='filtered'?'nos filtros atuais':'no total';
  if(!rows.length){
-  summary.textContent='Nenhum lead encontrado com essa seleção.';
+  summary.textContent='Nenhum lead encontrado nas etapas selecionadas.';
   btn.disabled=true;
   return;
  }
  const formCount=new Set(rows.map(l=>l.formId)).size;
  const tabsHint=!$('exportTargetForm')?.value && formCount>1 ? ` Serão organizadas ${formCount} abas (uma por formulário).` : '';
- summary.textContent=`${rows.length} lead(s) ${scopeLabel} pronto(s) para exportar com todas as informações.${tabsHint}`;
+ summary.textContent=`${rows.length} lead(s) em ${selectedKeys.size} etapa(s) pronto(s) para exportar com todas as informações.${tabsHint}`;
  btn.disabled=false;
 }
 function sanitizeSheetName(raw,used){
@@ -1077,7 +1154,8 @@ function exportLeadsToExcel(){
   return;
  }
  const targetForm=$('exportTargetForm')?.value||'';
- const scope=$('exportScope')?.value||'new';
+ const selectedKeys=getSelectedExportStageKeys();
+ const allCount=document.querySelectorAll('#exportStagesList input[type="checkbox"]').length;
  const wb=XLSX.utils.book_new();
  const usedNames=new Set();
  const byForm=new Map();
@@ -1107,7 +1185,7 @@ function exportLeadsToExcel(){
   const ws=buildLeadExportSheet(group,fid);
   XLSX.utils.book_append_sheet(wb,ws,sanitizeSheetName(title,usedNames));
  }
- const scopePrefix=scope==='new'?'novos_leads':scope==='filtered'?'leads_filtrados':'todos_leads';
+ const scopePrefix=selectedKeys.size===1 && selectedKeys.has('new')?'novos_leads':(allCount && selectedKeys.size>=allCount?'todos_leads':'leads_etapas');
  const formSlug=targetForm?normalizeQuestionLabel(forms[targetForm]?.title||targetForm).replace(/\s+/g,'_').slice(0,28):'todos_formularios';
  const today=new Date().toISOString().slice(0,10);
  const filename=`${scopePrefix}_${formSlug}_${today}.xlsx`;
@@ -1120,12 +1198,14 @@ $('exportShortcut').onclick=()=>{
  refreshExportFormSelect();
  if($('filterForm').value && hasOwn(forms,$('filterForm').value)) $('exportTargetForm').value=$('filterForm').value;
  else $('exportTargetForm').value='';
- $('exportScope').value='new';
- updateExportSummary();
+ renderExportStageOptions('new');
  $('exportDialog').showModal();
 };
-$('exportScope').onchange=updateExportSummary;
-$('exportTargetForm').onchange=updateExportSummary;
+$('exportTargetForm').onchange=()=>renderExportStageOptions(null);
+$('exportUseSearch')?.addEventListener('change',updateExportSummary);
+document.querySelectorAll('[data-export-preset]').forEach(btn=>{
+ btn.addEventListener('click',()=>renderExportStageOptions(btn.dataset.exportPreset));
+});
 $('confirmExportExcel').onclick=exportLeadsToExcel;
 $('closeExportDialog').onclick=()=>$('exportDialog').close();
 $('cancelExportDialog').onclick=()=>$('exportDialog').close();
