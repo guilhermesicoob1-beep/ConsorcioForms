@@ -399,6 +399,8 @@ body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc
 .lead-col-head h3{margin:0!important}
 .lead-reply-actions{margin-top:8px}
 .lead-quote-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.lead-quote-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#modalRoot #openQuoteWhatsApp:not(:disabled){background:#13733d;color:#fff;border-color:#13733d}
 .lead-quote-input{width:100%;min-height:84px;max-height:180px;resize:vertical;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--text);font:500 13px/1.45 system-ui,-apple-system,sans-serif}
 .lead-quote-input:focus{outline:2px solid #00AE9D55;border-color:#00AE9D}
 body.crm-dark .lead-quote-input{background:#142529;color:#e8f2f0;border-color:#355257}
@@ -2847,6 +2849,46 @@ async function copyLeadQuote(id){
   prompt('Copie a cotação do lead:',text);
  }
 }
+function updateLeadQuoteWhatsAppButton(lead){
+ const btn=$('openQuoteWhatsApp');
+ if(!btn) return;
+ const phone=whatsappPhone(lead);
+ const input=$('leadQuoteInput');
+ const text=(input?input.value:getLeadQuote(lead)).trim();
+ const hasPhone=!!phone;
+ const hasText=!!text;
+ btn.disabled=!(hasPhone && hasText);
+ btn.title=!hasPhone?'Lead sem telefone válido com DDD.':(!hasText?'Preencha a cotação para abrir no WhatsApp.':'Abrir conversa no WhatsApp com a cotação para revisão e envio manual.');
+}
+function openWhatsAppWithQuote(id){
+ const lead=getLeads().find(item=>String(item.id)===String(id));
+ if(!lead) return;
+ const phone=whatsappPhone(lead);
+ const input=$('leadQuoteInput');
+ const text=(input?input.value:getLeadQuote(lead)).trim();
+ if(!phone || !text){
+  updateLeadQuoteWhatsAppButton(lead);
+  return;
+ }
+ const statusEl=$('leadQuoteStatus');
+ if(statusEl) statusEl.replaceChildren();
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(text);
+ const tab=window.open('about:blank','_blank');
+ if(!tab){
+  const link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent='Abrir WhatsApp com a cotação';
+  if(statusEl) statusEl.replaceChildren('A abertura automática foi bloqueada. ',link);
+  return;
+ }
+ try{
+  tab.location.href=url;
+  try{tab.opener=null;}catch{}
+ }catch{
+  try{tab.close();}catch{}
+  if(statusEl) statusEl.textContent='Não foi possível abrir o WhatsApp.';
+ }
+}
 function showDetails(id){
  const l=getLeads().find(x=>x.id===id);if(!l)return;
  const modal=$('modalRoot');
@@ -2857,7 +2899,7 @@ function showDetails(id){
  <div class="lead-stage-times" id="leadStageTimesWrap">${renderLeadStageTimesHtml(l)}</div>
  <div class="lead-modal-body">
   <div class="lead-modal-col"><div class="lead-col-head"><h3>Informações cadastradas</h3><button type="button" class="secondary small" id="copyLeadInfo">Copiar informações</button></div><div class="detail-grid">${registeredFields(l)}</div></div>
-  <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><div class="actions lead-reply-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button></div><p id="leadActionStatus" class="hint" role="status"></p><div class="lead-quote-box"><div class="lead-col-head"><h3>Cotação</h3><button type="button" class="primary small" id="copyLeadQuote">Copiar cotação</button></div><textarea id="leadQuoteInput" class="lead-quote-input" rows="4" aria-label="Cotação do lead" placeholder="Cole ou digite aqui a cotação deste lead...">${esc(quoteValue)}</textarea><p id="leadQuoteStatus" class="hint" role="status" style="margin:5px 0 0"></p></div></div>
+  <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><div class="actions lead-reply-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button></div><p id="leadActionStatus" class="hint" role="status"></p><div class="lead-quote-box"><div class="lead-col-head"><h3>Cotação</h3><div class="lead-quote-actions"><button type="button" class="secondary small" id="copyLeadQuote">Copiar cotação</button><button type="button" class="primary small" id="openQuoteWhatsApp">Abrir WhatsApp com a cotação</button></div></div><textarea id="leadQuoteInput" class="lead-quote-input" rows="4" aria-label="Cotação do lead" placeholder="Cole ou digite aqui a cotação deste lead...">${esc(quoteValue)}</textarea><p id="leadQuoteStatus" class="hint" role="status" style="margin:5px 0 0"></p></div></div>
  </div>
  <div class="actions lead-modal-actions"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
  for(const stage of stagesFor(l.formId)){
@@ -2866,7 +2908,9 @@ function showDetails(id){
  }
  $('copyLeadInfo').onclick=()=>copyLeadInfo(id);
  $('copyLeadQuote').onclick=()=>copyLeadQuote(id);
- $('leadQuoteInput').oninput=e=>saveLeadQuote(l,e.currentTarget.value);
+ $('openQuoteWhatsApp').onclick=()=>openWhatsAppWithQuote(id);
+ $('leadQuoteInput').oninput=e=>{saveLeadQuote(l,e.currentTarget.value);updateLeadQuoteWhatsAppButton(l);};
+ updateLeadQuoteWhatsAppButton(l);
  if(!attendant){
   populateLeadAttendantSelect(l);
   if(!teamMembersLoaded){
