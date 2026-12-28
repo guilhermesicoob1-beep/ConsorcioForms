@@ -398,7 +398,41 @@ body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc
 .lead-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .lead-col-head h3{margin:0!important}
 .lead-reply-actions{margin-top:8px}
-body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#brandSettingsButton,#settingsButton,#teamButton,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
+body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#brandSettingsButton,#settingsButton,#teamButton,#dashboardTabs,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
+.dashboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dash-tab{background:var(--white);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.dash-tab:hover{border-color:#00AE9D}
+.dash-tab.active{background:#00AE9D;color:#fff;border-color:#00AE9D}
+body.crm-dark .dash-tab{background:#192f33;color:#e8f2f0;border-color:#2f4a4d}
+body.crm-dark .dash-tab.active{background:#00AE9D;color:#062629;border-color:#00AE9D}
+.dist-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+@media(max-width:780px){.dist-grid{grid-template-columns:1fr}}
+.dist-weight-box{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.dist-weight-box label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.dist-weight-box input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--text);font-size:15px;font-weight:700}
+.dist-weight-box small{display:block;margin-top:5px;color:var(--muted);font-size:11.5px;line-height:1.35}
+body.crm-dark .dist-weight-box{background:#142529;border-color:#2f4a4d}
+body.crm-dark .dist-weight-box input{background:#102024;color:#e8f2f0;border-color:#355257}
+.dist-formula{padding:10px 12px;border-radius:10px;background:#e6f4ee;color:#0d3c2e;font-size:13px;font-weight:600;margin:10px 0 12px}
+body.crm-dark .dist-formula{background:#163834;color:#9cf0cf}
+.dist-winner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:14px;border:1px solid #00AE9D88;background:linear-gradient(135deg,#00AE9D18,#0036410d);margin-bottom:16px}
+body.crm-dark .dist-winner{background:linear-gradient(135deg,#00AE9D28,#0f2428);border-color:#00AE9D88}
+.score-bar-wrap{display:flex;align-items:center;gap:8px;min-width:130px}
+.score-bar{flex:1;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.score-bar-fill{height:100%;border-radius:999px;background:#00AE9D}
+.stage-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stage-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--bg);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.stage-chip.active-stage{border-color:#00AE9D;background:#e6f4ee;color:#0d3c2e}
+body.crm-dark .stage-chip{background:#142529;border-color:#2f4a4d;color:#d6e7e4}
+body.crm-dark .stage-chip.active-stage{background:#163834;color:#9cf0cf;border-color:#00AE9D}
+.lead-stage-times{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-bottom:10px;font-size:12px}
+body.crm-dark .lead-stage-times{background:#142529;border-color:#2f4a4d}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 7px;border-radius:999px;font-weight:800;font-size:12px;background:var(--bg);border:1px solid var(--line)}
+.rank-badge.rank-1{background:#00AE9D;color:#fff;border-color:#00AE9D}
+.dist-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dist-controls .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dist-controls select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text);font-size:13px;font-weight:600}
+body.crm-dark .dist-controls select{background:#142529;color:#e8f2f0;border-color:#355257}
 .copy-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.25;background:#0d2b2b;color:#fff;border:1px solid #00ae9d88;box-shadow:0 8px 24px #00000040;opacity:0;pointer-events:none;z-index:2147483647;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,360px);text-align:center}
 .copy-toast.show{opacity:1;transform:translate(-50%,0)}
 .copy-toast.error{background:#7f1d1d;border-color:#f8717188}
@@ -426,6 +460,11 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
  <main class="wrap">
   <div id="dashboard">
    <div class="heading"><div><h1 id="crmPanelTitle">Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="exportShortcut" type="button">Exportar planilha</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="true">Ver em lista</button></div></div>
+   <div class="dashboard-tabs" id="dashboardTabs" role="tablist" aria-label="Abas do painel">
+    <button type="button" class="dash-tab active" id="tabLeadsBtn" role="tab" aria-selected="true" data-tab="leads">Leads recebidos</button>
+    <button type="button" class="dash-tab" id="tabDistBtn" role="tab" aria-selected="false" data-tab="distribution">Distribuição de leads</button>
+   </div>
+   <div id="leadsTabPanel">
    <div class="stats">
     <div class="stat"><span>Formulários gerados</span><b id="countGenerated">0</b></div>
     <div class="stat"><span>Respondidos / em atendimento</span><b id="countResponded">0</b></div>
@@ -439,6 +478,42 @@ body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortc
    <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
    <div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
    <p id="leadLoadStatus" class="hint" role="status"></p><div id="board"></div><div id="leadTable" class="table-wrap" hidden><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
+   </div>
+   <div id="distributionTabPanel" hidden>
+    <div class="dist-controls">
+     <div><h2 style="font-size:20px;margin:0">Distribuição de leads</h2><div class="muted">Configure a conta de pontuação para identificar quem está melhor no atendimento e acompanhe o tempo em cada etapa.</div></div>
+     <div class="filters">
+      <select id="distFormFilter" aria-label="Filtrar ranking por formulário"><option value="">Todos os formulários</option></select>
+      <select id="distPeriodFilter" aria-label="Filtrar ranking por período"><option value="all">Todo o período</option><option value="today">Hoje</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select>
+      <button type="button" class="secondary small" id="distToggleAuto">Distribuição automática…</button>
+     </div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+     <div class="heading" style="margin:0 0 6px"><div><b>Conta para calcular quem está melhor no atendimento</b><div class="muted">Defina o peso de cada critério. O ranking recalcula na hora e gera uma nota de 0 a 100.</div></div><div class="actions"><button type="button" class="secondary small" id="resetDistWeights">Restaurar padrão</button><button type="button" class="primary small" id="saveDistWeights">Salvar conta</button></div></div>
+     <div class="dist-grid">
+      <div class="dist-weight-box"><label for="weightClosed">1. Mais fechados (peso)</label><input id="weightClosed" type="number" min="0" max="1000" step="1" value="40"><small>Quanto mais leads na etapa Fechado, maior a pontuação.</small></div>
+      <div class="dist-weight-box"><label for="weightSpeed">2. Atendimento mais rápido (peso)</label><input id="weightSpeed" type="number" min="0" max="1000" step="1" value="35"><small>Quanto menor o tempo médio para atender e avançar o lead, maior a pontuação.</small></div>
+      <div class="dist-weight-box"><label for="weightOpenQueue">3. Menos leads em aberto (peso)</label><input id="weightOpenQueue" type="number" min="0" max="1000" step="1" value="25"><small>Quanto menos leads acumulados em Novo, Cotação, Pendente e Em atendimento, maior a pontuação.</small></div>
+     </div>
+     <div class="dist-formula" id="distFormulaPreview"></div>
+     <p id="distWeightsStatus" class="hint" role="status" style="margin:0"></p>
+    </div>
+    <div id="distWinnerCard" class="dist-winner" hidden></div>
+    <div class="panel" style="margin-bottom:16px">
+     <h3 style="margin:0 0 10px;font-size:16px">Ranking de atendimento por atendente</h3>
+     <div class="table-wrap" id="distRankingWrap"></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+     <h3 style="margin:0 0 6px;font-size:16px">Tempo médio do lead em cada etapa</h3>
+     <p class="muted" style="margin:0 0 10px;font-size:12.5px">O tempo começa a contar na chegada do lead e registra automaticamente cada mudança de etapa.</p>
+     <div class="table-wrap" id="distStageTimesWrap"></div>
+    </div>
+    <div class="panel">
+     <h3 style="margin:0 0 6px;font-size:16px">Leads abertos há mais tempo na etapa atual</h3>
+     <p class="muted" style="margin:0 0 10px;font-size:12.5px">Ajuda a identificar rapidamente contatos parados em Novo, Cotação, Pendente ou Em atendimento.</p>
+     <div class="table-wrap" id="distSlowLeadsWrap"></div>
+    </div>
+   </div>
   </div>
   <div id="formPage" class="hidden"></div>
  </main>
@@ -599,14 +674,21 @@ async function assignLeadAttendant(lead, pessoaId){
 let autoDistributionEnabled=true;
 function renderAutoDistControl(){
  const title=$('autoDistTitle'), hint=$('autoDistHint'), btn=$('toggleAutoDist');
- if(!title||!hint||!btn)return;
- title.textContent='Distribuição automática: '+(autoDistributionEnabled?'Ativada':'Desativada');
- hint.textContent=autoDistributionEnabled
-  ?'Novos leads vão para quem tem menos cotações (empate: menos novos) e cada atendente vê apenas os seus.'
-  :'Novos leads chegam sem atendente fixo e todos os leads aparecem para todos os atendentes.';
- btn.textContent=autoDistributionEnabled?'Desativar distribuição':'Ativar distribuição';
- btn.className=autoDistributionEnabled?'secondary small':'primary small';
- btn.disabled=false;
+ if(title&&hint&&btn){
+  title.textContent='Distribuição automática: '+(autoDistributionEnabled?'Ativada':'Desativada');
+  hint.textContent=autoDistributionEnabled
+   ?'Novos leads vão para quem tem menos cotações (empate: menos novos) e cada atendente vê apenas os seus.'
+   :'Novos leads chegam sem atendente fixo e todos os leads aparecem para todos os atendentes.';
+  btn.textContent=autoDistributionEnabled?'Desativar distribuição':'Ativar distribuição';
+  btn.className=autoDistributionEnabled?'secondary small':'primary small';
+  btn.disabled=false;
+ }
+ const distBtn=$('distToggleAuto');
+ if(distBtn){
+  distBtn.textContent=autoDistributionEnabled?'Distribuição automática: Ativada':'Distribuição automática: Desativada';
+  distBtn.className=autoDistributionEnabled?'secondary small':'primary small';
+  distBtn.disabled=false;
+ }
 }
 async function teamConfigRequest(nextValue=null){
  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/crm_equipe_config_v1',{
@@ -663,6 +745,7 @@ let pollingLeads = false;
 let nextLeadPoll = 0;
 let leadPollDelay = 15000;
 let activePage='dashboard';
+let activeDashboardTab='leads';
 let temporaryAccess = false;
 const sessionKey = 'crm_supabase_session_v1';
 let localMigrationDone = false;
@@ -686,6 +769,7 @@ function clearAdminSession(message = ''){
  }
  $('leadRows').replaceChildren();
  $('leadLoadStatus').textContent = '';
+ if(typeof switchDashboardTab==='function') switchDashboardTab('leads');
  $('appView').style.display = 'none';
  $('loginView').style.display = 'grid';
  $('loginError').textContent = message;
@@ -2218,10 +2302,173 @@ function currentStage(l){
  return stages.some(s=>s.id===stored)?stored:l.status;
 }
 const stageMoveSeq=new Map();
+const stageHistoryStorageKey='crm_stage_history_v1';
+let localStageHistoryCache=null;
+function readLocalStageHistory(){
+ if(localStageHistoryCache) return localStageHistoryCache;
+ try{
+  const parsed=JSON.parse(storageGet(browserStore('localStorage'),stageHistoryStorageKey)||'{}');
+  localStageHistoryCache=parsed && typeof parsed==='object' && !Array.isArray(parsed)?parsed:{};
+ }catch{localStageHistoryCache={};}
+ return localStageHistoryCache;
+}
+function saveLocalStageHistory(){
+ try{storageSet(browserStore('localStorage'),stageHistoryStorageKey,JSON.stringify(readLocalStageHistory()));}catch{}
+}
+function getMergedLeadStageHistory(lead){
+ const remoteMap=forms[lead.formId]?.leadStageHistory;
+ const remote=Array.isArray(remoteMap?.[lead.id])?remoteMap[lead.id]:[];
+ const local=Array.isArray(readLocalStageHistory()[lead.id])?readLocalStageHistory()[lead.id]:[];
+ const combined=[...remote,...local].filter(e=>e && typeof e.stage==='string' && Number.isFinite(Number(e.at))).map(e=>({stage:e.stage,label:String(e.label||''),at:Number(e.at)}));
+ combined.sort((a,b)=>a.at-b.at);
+ const dedup=[];
+ for(const item of combined){
+  const prev=dedup[dedup.length-1];
+  if(prev && prev.stage===item.stage && Math.abs(prev.at-item.at)<2000) continue;
+  dedup.push(item);
+ }
+ return dedup;
+}
+function formatDurationPt(ms){
+ if(!Number.isFinite(ms)||ms<0) return '—';
+ const mins=Math.floor(ms/60000);
+ if(mins<1) return '< 1 min';
+ if(mins<60) return mins+' min';
+ const hours=Math.floor(mins/60);
+ const remMins=mins%60;
+ if(hours<24) return remMins?`${hours}h ${remMins}m`:`${hours}h`;
+ const days=Math.floor(hours/24);
+ const remHours=hours%24;
+ return remHours?`${days}d ${remHours}h`:`${days}d`;
+}
+function computeLeadStageDurations(lead,now=Date.now()){
+ const stages=stagesFor(lead.formId);
+ const labelOf=id=>stages.find(s=>s.id===id)?.label||(id==='new'?'Novo':id==='responded'?'Em atendimento':id==='closed'?'Fechado':id);
+ const curId=currentStage(lead);
+ const createdMs=new Date(lead.created).getTime();
+ const validCreated=Number.isFinite(createdMs)?createdMs:now;
+ const history=getMergedLeadStageHistory(lead);
+ const byStage=new Map();
+ const order=[];
+ const addDur=(stageId,label,ms,active)=>{
+  const safeMs=Math.max(0,ms);
+  const resolvedLabel=label||labelOf(stageId);
+  if(!byStage.has(stageId)){
+   byStage.set(stageId,{stageId,label:resolvedLabel,ms:0,active:false});
+   order.push(stageId);
+  }
+  const entry=byStage.get(stageId);
+  entry.ms+=safeMs;
+  if(active) entry.active=true;
+  if(resolvedLabel) entry.label=resolvedLabel;
+ };
+ let firstResponseMs=null;
+ let currentStageMs=0;
+ if(history.length){
+  const list=[...history];
+  if(list[0].at>validCreated+5000 && list[0].stage!=='new'){
+   list.unshift({stage:'new',label:labelOf('new'),at:validCreated});
+  }
+  if(list[list.length-1].stage!==curId){
+   list.push({stage:curId,label:labelOf(curId),at:now});
+  }
+  for(let i=0;i<list.length;i++){
+   const cur=list[i];
+   const next=list[i+1];
+   const isLast=!next;
+   const isClosed=cur.stage==='closed';
+   const dur=isLast?(isClosed?0:Math.max(0,now-cur.at)):Math.max(0,next.at-cur.at);
+   addDur(cur.stage,cur.label,dur,isLast&&!isClosed);
+   if(i===0 && (cur.stage==='new' || stages.find(s=>s.id===cur.stage)?.role==='new')){
+    firstResponseMs=dur;
+   }
+   if(isLast) currentStageMs=dur;
+  }
+ }else{
+  const elapsed=Math.max(0,now-validCreated);
+  const isClosed=curId==='closed';
+  addDur(curId,labelOf(curId),isClosed?0:elapsed,!isClosed);
+  if(curId==='new' || stages.find(s=>s.id===curId)?.role==='new'){
+   firstResponseMs=elapsed;
+  }
+  currentStageMs=isClosed?0:elapsed;
+ }
+ const list=order.map(id=>byStage.get(id));
+ const totalMs=Math.max(0,now-validCreated);
+ return {
+  currentStageId:curId,
+  currentStageLabel:labelOf(curId),
+  currentStageMs,
+  totalMs,
+  firstResponseMs,
+  hasHistory:history.length>0,
+  stages:list
+ };
+}
+function renderLeadStageTimesHtml(lead){
+ const info=computeLeadStageDurations(lead);
+ const chips=info.stages.map(s=>`<span class="stage-chip${s.active?' active-stage':''}">${esc(s.label)}: <b>${esc(s.stageId==='closed'?'Concluído':formatDurationPt(s.ms))}</b>${s.active?' (atual)':''}</span>`).join('');
+ return `<span class="muted" style="font-weight:700">Tempo por etapa:</span><div class="stage-chips">${chips||'<span class="muted">Sem registro</span>'}</div>`;
+}
+const stageHistorySyncTimers=new Map();
+function scheduleStageHistorySync(formId){
+ if(attendant || !signedIn || temporaryAccess || !hasOwn(forms,formId)) return;
+ if(stageHistorySyncTimers.has(formId)) clearTimeout(stageHistorySyncTimers.get(formId));
+ stageHistorySyncTimers.set(formId,setTimeout(()=>{
+  stageHistorySyncTimers.delete(formId);
+  enqueueFormPublish(async ()=>{
+   await loadFormConfig({skipApplySettings:true});
+   if(!hasOwn(forms,formId)) return;
+   const local=readLocalStageHistory();
+   const existing=forms[formId].leadStageHistory && typeof forms[formId].leadStageHistory==='object'?{...forms[formId].leadStageHistory}:{};
+   let changed=false;
+   for(const lead of getLeads()){
+    if(lead.formId!==formId) continue;
+    if(Array.isArray(local[lead.id]) && local[lead.id].length){
+     const merged=getMergedLeadStageHistory(lead).slice(-20);
+     if(JSON.stringify(existing[lead.id]||[])!==JSON.stringify(merged)){
+      existing[lead.id]=merged;
+      changed=true;
+     }
+    }
+   }
+   if(!changed) return;
+   const updatedForm={...forms[formId],leadStageHistory:existing};
+   const res=await adminRequest('form_publish',{id:formId,form:updatedForm});
+   if(res?.updated) forms[formId]=updatedForm;
+  }).catch(()=>{});
+ },1200));
+}
+function recordLeadStageChange(lead,nextStageId,nextLabel){
+ const now=Date.now();
+ const history=getMergedLeadStageHistory(lead);
+ const createdMs=new Date(lead.created).getTime();
+ const validCreated=Number.isFinite(createdMs)?createdMs:now;
+ if(!history.length){
+  const prevId=currentStage(lead);
+  const prevLabel=stagesFor(lead.formId).find(s=>s.id===prevId)?.label||'Novo';
+  history.push({stage:prevId,label:prevLabel,at:validCreated});
+ }
+ const last=history[history.length-1];
+ if(!last || last.stage!==nextStageId){
+  history.push({stage:nextStageId,label:nextLabel||nextStageId,at:now});
+ }
+ const trimmed=history.slice(-20);
+ const store=readLocalStageHistory();
+ store[lead.id]=trimmed;
+ saveLocalStageHistory();
+ if(hasOwn(forms,lead.formId)){
+  const map=forms[lead.formId].leadStageHistory && typeof forms[lead.formId].leadStageHistory==='object'?{...forms[lead.formId].leadStageHistory}:{};
+  map[lead.id]=trimmed;
+  forms[lead.formId]={...forms[lead.formId],leadStageHistory:map};
+ }
+}
 function syncModalStageUI(l){
  if(!$('modalRoot').open)return;
  const tagWrap=$('leadStatusWrap');
  if(tagWrap) tagWrap.innerHTML=statusTag(l);
+ const timesWrap=$('leadStageTimesWrap');
+ if(timesWrap) timesWrap.innerHTML=renderLeadStageTimesHtml(l);
  const cur=currentStage(l);
  const box=$('leadProcesses');
  if(!box)return;
@@ -2242,6 +2489,7 @@ async function moveStage(l,id,inDetails=false){
  const prevFormStages=hasOwn(forms,l.formId)?{...validLeadStages(forms[l.formId])}:null;
  const db={new:'Novo',responded:'Em atendimento',closed:'Fechado'};
  const useTeamStage=!!(l.responsavel || attendant || l.etapaEquipe);
+ recordLeadStageChange(l,id,stage.label);
  // Atualização imediata na tela para seleção instantânea
  if(useTeamStage){
   l.etapaEquipe=id;
@@ -2265,6 +2513,7 @@ async function moveStage(l,id,inDetails=false){
  try{
   if(useTeamStage){
    await adminRequest('etapa',{id:l.id,etapa:id,papel:stage.role||id});
+   scheduleStageHistorySync(l.formId);
    return;
   }
   await enqueueFormPublish(async ()=>{
@@ -2278,16 +2527,20 @@ async function moveStage(l,id,inDetails=false){
      if(hasOwn(currentMap,l.id)){
       const nextMap={...currentMap};
       delete nextMap[l.id];
-      const updatedForm={...forms[l.formId],leadStages:nextMap};
+      const nextHist={...(forms[l.formId].leadStageHistory||{}),[l.id]:getMergedLeadStageHistory(l).slice(-20)};
+      const updatedForm={...forms[l.formId],leadStages:nextMap,leadStageHistory:nextHist};
       const res=await adminRequest('form_publish',{id:l.formId,form:updatedForm});
       if(!res?.updated)throw Error('A atualização da etapa não foi confirmada.');
       forms[l.formId]=updatedForm;
+     }else{
+      scheduleStageHistorySync(l.formId);
      }
     }
    }else if(hasOwn(forms,l.formId)){
     await loadFormConfig({skipApplySettings:true});
     const nextMap={...validLeadStages(forms[l.formId]),[l.id]:id};
-    const updatedForm={...forms[l.formId],leadStages:nextMap};
+    const nextHist={...(forms[l.formId].leadStageHistory||{}),[l.id]:getMergedLeadStageHistory(l).slice(-20)};
+    const updatedForm={...forms[l.formId],leadStages:nextMap,leadStageHistory:nextHist};
     const res=await adminRequest('form_publish',{id:l.formId,form:updatedForm});
     if(!res?.updated)throw Error('A atualização da etapa não foi confirmada.');
     forms[l.formId]=updatedForm;
@@ -2392,6 +2645,7 @@ function renderLeads(){
  <td><div class="lead-name-row"><b>${esc(l.name)}</b><span class="attendant-pill${l.responsavel?'':' empty-attendant'}">${l.responsavel?esc(l.responsavel):'Sem atendente'}</span></div><span class="muted">(${esc(l.ddd)}) ${esc(l.phone)}</span></td><td>${esc(l.asset)}</td>${columns.map(c=>'<td>'+esc(getLeadColumnValue(l,c)||'—')+'</td>').join('')}<td>${statusTag(l)}</td><td><div class="actions"><button class="secondary small" data-lead-action="details" data-lead-id="${esc(l.id)}">Ver resposta</button><button class="secondary small" data-lead-action="edit" data-lead-id="${esc(l.id)}">Editar</button><button class="danger small" data-lead-action="delete" data-lead-id="${esc(l.id)}" title="Excluir este lead definitivamente">Excluir</button></div></td></tr>`).join('');
  $('empty').textContent=query || filter!=='all' || formId ? 'Nenhum lead encontrado com estes filtros.' : 'Nenhum formulário recebido ainda.';
  $('empty').classList.toggle('hidden',rows.length>0);
+ if(activeDashboardTab==='distribution' && !$('distributionTabPanel')?.hidden) renderDistributionTab();
 }
 $('leadRows').addEventListener('click',event=>{
  const button=event.target.closest('button[data-lead-action]');
@@ -2430,6 +2684,7 @@ function showDetails(id){
  modal.classList.add('lead-modal');
  modal.innerHTML=`<div class="modal-head"><div><div class="lead-name-row"><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="attendant-pill${l.responsavel?'':' empty-attendant'}">${l.responsavel?'Atendente: '+esc(l.responsavel):'Sem atendente'}</span></div><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
  <div class="lead-top-bar"><span id="leadStatusWrap">${statusTag(l)}</span>${attendant?'':'<label class="attendant-picker">Atendente <select id="leadAttendantSelect" aria-label="Escolher atendente"></select></label>'}<div class="lead-processes" id="leadProcesses"></div></div>
+ <div class="lead-stage-times" id="leadStageTimesWrap">${renderLeadStageTimesHtml(l)}</div>
  <div class="lead-modal-body">
   <div class="lead-modal-col"><div class="lead-col-head"><h3>Informações cadastradas</h3><button type="button" class="secondary small" id="copyLeadInfo">Copiar informações</button></div><div class="detail-grid">${registeredFields(l)}</div></div>
   <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><div class="actions lead-reply-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button></div><p id="leadActionStatus" class="hint" role="status"></p></div>
@@ -2744,6 +2999,12 @@ function applyRemoteCrmSettings(settings){
   storageSet(browserStore('localStorage'),brandingStorage,JSON.stringify(crmBranding));
   applyCrmBranding();
  }
+ if(settings.distributionWeights && typeof settings.distributionWeights==='object'){
+  distributionWeights=sanitizeDistributionWeights(settings.distributionWeights);
+  storageSet(browserStore('localStorage'),distWeightsStorage,JSON.stringify(distributionWeights));
+  syncDistWeightInputs();
+  if(activeDashboardTab==='distribution') renderDistributionTab();
+ }
  lastAppliedSettingsAt=ts||Date.now();
  renderSortRules();
  if($('repliesDialog')?.open){
@@ -2780,7 +3041,8 @@ async function syncCrmSettingsToSupabase(){
     customVariables:cloneData(customVariables),
     sortRules:cloneData(sortRules),
     brandName:crmBranding.brandName,
-    panelTitle:crmBranding.panelTitle
+    panelTitle:crmBranding.panelTitle,
+    distributionWeights:cloneData(distributionWeights)
    };
    const updatedForm={...forms[targetId],crmSettings:payload};
    const res=await adminRequest('form_publish',{id:targetId,form:updatedForm});
@@ -3000,6 +3262,337 @@ async function importLeadExcel(input){
 }
 
 renderSortRules();
+
+const distWeightsStorage='crm_dist_weights_v1';
+const defaultDistributionWeights={closed:40,speed:35,openQueue:25};
+function sanitizeDistributionWeights(raw){
+ const num=(v,fallback)=>{const n=Number(v);return Number.isFinite(n)&&n>=0?Math.min(1000,Math.round(n)):fallback;};
+ return {
+  closed:num(raw?.closed,defaultDistributionWeights.closed),
+  speed:num(raw?.speed,defaultDistributionWeights.speed),
+  openQueue:num(raw?.openQueue,defaultDistributionWeights.openQueue)
+ };
+}
+function readStoredDistributionWeights(){
+ try{
+  const parsed=JSON.parse(storageGet(browserStore('localStorage'),distWeightsStorage)||'null');
+  return parsed?sanitizeDistributionWeights(parsed):{...defaultDistributionWeights};
+ }catch{return {...defaultDistributionWeights};}
+}
+let distributionWeights=readStoredDistributionWeights();
+function syncDistWeightInputs(){
+ if($('weightClosed')) $('weightClosed').value=distributionWeights.closed;
+ if($('weightSpeed')) $('weightSpeed').value=distributionWeights.speed;
+ if($('weightOpenQueue')) $('weightOpenQueue').value=distributionWeights.openQueue;
+ updateDistFormulaPreview();
+}
+function updateDistFormulaPreview(){
+ const el=$('distFormulaPreview');
+ if(!el) return;
+ const w1=distributionWeights.closed, w2=distributionWeights.speed, w3=distributionWeights.openQueue;
+ const sum=w1+w2+w3;
+ if(sum<=0){
+  el.textContent='Fórmula ativa: pesos zerados (usando divisão igual de 33,3% para cada critério).';
+  return;
+ }
+ const p1=Math.round((w1/sum)*100);
+ const p2=Math.round((w2/sum)*100);
+ const p3=Math.max(0,100-p1-p2);
+ el.textContent=`Fórmula ativa: Nota (0 a 100) = (1. Fechados × ${p1}%) + (2. Velocidade × ${p2}%) + (3. Menor fila aberta × ${p3}%)`;
+}
+function refreshDistFormFilter(){
+ const sel=$('distFormFilter');
+ if(!sel) return;
+ const prev=sel.value;
+ sel.replaceChildren(new Option('Todos os formulários',''));
+ for(const [id,form] of Object.entries(forms||{})){
+  sel.add(new Option(form.title||defaultConfig.title,id));
+ }
+ if(hasOwn(forms,prev)) sel.value=prev;
+}
+function classifyLeadStageBucket(lead){
+ const stageId=currentStage(lead);
+ const stage=stagesFor(lead.formId).find(s=>s.id===stageId);
+ if(stageId==='closed') return 'closed';
+ const labelNorm=normalizeQuestionLabel(stage?.label||stageId);
+ const role=stage?.role||stageRole(stage?.label);
+ if(stageId==='new' || role==='new' || labelNorm==='novo') return 'novo';
+ if(role==='quote' || labelNorm.includes('cotacao')) return 'cotacao';
+ if(labelNorm.includes('pendente') || labelNorm.includes('aguardando') || role==='email' || labelNorm.includes('email')) return 'pendente';
+ if(stageId==='responded' || role==='service' || labelNorm.includes('atendimento')) return 'atendimento';
+ return 'outros';
+}
+function filterLeadsByPeriod(list,period){
+ if(!period || period==='all') return list;
+ const now=Date.now();
+ let cutoff=0;
+ if(period==='today'){
+  const d=new Date();d.setHours(0,0,0,0);cutoff=d.getTime();
+ }else if(period==='7d'){
+  cutoff=now-7*86400000;
+ }else if(period==='30d'){
+  cutoff=now-30*86400000;
+ }
+ return list.filter(l=>{
+  const t=new Date(l.created).getTime();
+  return Number.isFinite(t) && t>=cutoff;
+ });
+}
+function computeDistributionMetrics(leads,weights,now=Date.now()){
+ const byPerson=new Map();
+ const ensurePerson=(name,active=true)=>{
+  const key=name||'Sem atendente';
+  if(!byPerson.has(key)){
+   byPerson.set(key,{
+    name:key,
+    isUnassigned:key==='Sem atendente',
+    active,
+    total:0,
+    closed:0,
+    novo:0,
+    cotacao:0,
+    pendente:0,
+    atendimento:0,
+    outros:0,
+    openTotal:0,
+    speedSamples:[],
+    stageTotals:new Map()
+   });
+  }
+  return byPerson.get(key);
+ };
+ for(const m of teamMembers||[]){
+  if(m?.nome) ensurePerson(m.nome,m.ativo!==false);
+ }
+ const teamStageTotals=new Map();
+ const allStageLabels=new Map();
+ const slowOpenLeads=[];
+ for(const lead of leads){
+  const person=ensurePerson(lead.responsavel||'Sem atendente',true);
+  person.total++;
+  const bucket=classifyLeadStageBucket(lead);
+  if(bucket==='closed') person.closed++;
+  else{
+   person[bucket]=(person[bucket]||0)+1;
+   person.openTotal++;
+  }
+  const dur=computeLeadStageDurations(lead,now);
+  if(dur.firstResponseMs!==null && Number.isFinite(dur.firstResponseMs)){
+   person.speedSamples.push(dur.firstResponseMs);
+  }
+  for(const st of dur.stages){
+   if(st.stageId==='closed') continue;
+   const stKey=normalizeQuestionLabel(st.label||st.stageId)||st.stageId;
+   if(!allStageLabels.has(stKey)) allStageLabels.set(stKey,st.label||st.stageId);
+   const pAgg=person.stageTotals.get(stKey)||{sum:0,count:0};
+   pAgg.sum+=st.ms;pAgg.count++;
+   person.stageTotals.set(stKey,pAgg);
+   const tAgg=teamStageTotals.get(stKey)||{sum:0,count:0};
+   tAgg.sum+=st.ms;tAgg.count++;
+   teamStageTotals.set(stKey,tAgg);
+  }
+  if(bucket!=='closed'){
+   slowOpenLeads.push({
+    id:lead.id,
+    name:lead.name,
+    responsavel:lead.responsavel||'Sem atendente',
+    formTitle:forms[lead.formId]?.title||lead.formId||'Formulário',
+    stageLabel:dur.currentStageLabel,
+    currentStageMs:dur.currentStageMs,
+    totalMs:dur.totalMs
+   });
+  }
+ }
+ slowOpenLeads.sort((a,b)=>b.currentStageMs-a.currentStageMs);
+ const ranked=[...byPerson.values()].filter(p=>!p.isUnassigned);
+ const unassigned=byPerson.get('Sem atendente')||null;
+ const w1=weights.closed, w2=weights.speed, w3=weights.openQueue;
+ const wSum=w1+w2+w3;
+ const eff1=wSum>0?w1/wSum:1/3;
+ const eff2=wSum>0?w2/wSum:1/3;
+ const eff3=wSum>0?w3/wSum:1/3;
+ const maxClosed=ranked.reduce((m,p)=>Math.max(m,p.closed),0);
+ const speedAverages=ranked.map(p=>p.speedSamples.length?p.speedSamples.reduce((a,b)=>a+b,0)/p.speedSamples.length:null);
+ const validSpeeds=speedAverages.filter(v=>v!==null);
+ const minSpeed=validSpeeds.length?Math.min(...validSpeeds):null;
+ const maxSpeed=validSpeeds.length?Math.max(...validSpeeds):null;
+ const openCounts=ranked.map(p=>p.openTotal);
+ const minOpen=openCounts.length?Math.min(...openCounts):0;
+ const maxOpen=openCounts.length?Math.max(...openCounts):0;
+ ranked.forEach((p,idx)=>{
+  const avgSpeed=speedAverages[idx];
+  p.avgSpeedMs=avgSpeed;
+  p.scoreClosed=maxClosed>0?(p.closed/maxClosed)*100:0;
+  if(avgSpeed===null){
+   p.scoreSpeed=50;
+  }else if(maxSpeed===minSpeed){
+   p.scoreSpeed=100;
+  }else{
+   p.scoreSpeed=((maxSpeed-avgSpeed)/(maxSpeed-minSpeed))*100;
+  }
+  if(maxOpen===minOpen){
+   p.scoreOpen=100;
+  }else{
+   p.scoreOpen=((maxOpen-p.openTotal)/(maxOpen-minOpen))*100;
+  }
+  p.finalScore=Math.round((p.scoreClosed*eff1 + p.scoreSpeed*eff2 + p.scoreOpen*eff3)*10)/10;
+ });
+ ranked.sort((a,b)=>
+  (b.finalScore-a.finalScore) ||
+  (b.closed-a.closed) ||
+  (a.openTotal-b.openTotal) ||
+  ((a.avgSpeedMs??Infinity)-(b.avgSpeedMs??Infinity)) ||
+  a.name.localeCompare(b.name,'pt-BR')
+ );
+ const stageKeys=[...allStageLabels.keys()];
+ return {ranked,unassigned,stageKeys,allStageLabels,teamStageTotals,slowOpenLeads:slowOpenLeads.slice(0,10)};
+}
+function renderDistributionTab(){
+ if(attendant) return;
+ refreshDistFormFilter();
+ updateDistFormulaPreview();
+ renderAutoDistControl();
+ const formId=$('distFormFilter')?.value||'';
+ const period=$('distPeriodFilter')?.value||'all';
+ let leads=getLeads().filter(l=>!formId || l.formId===formId);
+ leads=filterLeadsByPeriod(leads,period);
+ const data=computeDistributionMetrics(leads,distributionWeights);
+ const winnerCard=$('distWinnerCard');
+ if(winnerCard){
+  const best=data.ranked.find(p=>p.active!==false) || data.ranked[0];
+  if(best){
+   winnerCard.hidden=false;
+   winnerCard.innerHTML=`<div><div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Melhor no atendimento pela sua conta</div><h3 style="margin:4px 0 4px;font-size:20px">${esc(best.name)} <span class="rank-badge rank-1">1º · ${best.finalScore.toFixed(1)} pts</span></h3><div class="muted" style="font-size:13px">${best.closed} fechado(s) · Tempo médio: <b>${esc(best.avgSpeedMs!==null?formatDurationPt(best.avgSpeedMs):'Sem histórico')}</b> · Fila aberta: <b>${best.openTotal}</b> lead(s)</div></div><div class="stage-chips"><span class="stage-chip">Novo: <b>${best.novo}</b></span><span class="stage-chip">Cotação: <b>${best.cotacao}</b></span><span class="stage-chip">Pendente: <b>${best.pendente}</b></span><span class="stage-chip">Em atendimento: <b>${best.atendimento}</b></span></div>`;
+  }else{
+   winnerCard.hidden=true;
+  }
+ }
+ const rankWrap=$('distRankingWrap');
+ if(rankWrap){
+  if(!data.ranked.length){
+   rankWrap.innerHTML='<div class="empty">Nenhum atendente cadastrado ou atribuído aos leads neste filtro.</div>';
+  }else{
+   const rowsHtml=data.ranked.map((p,i)=>{
+    const conv=p.total?Math.round((p.closed/p.total)*100):0;
+    const pct=Math.max(0,Math.min(100,Math.round(p.finalScore)));
+    const outrosChip=p.outros?`<span class="stage-chip">Outros: <b>${p.outros}</b></span>`:'';
+    return `<tr>
+     <td><span class="rank-badge${i===0?' rank-1':''}">${i+1}º</span></td>
+     <td><b>${esc(p.name)}</b>${p.active===false?' <span class="muted">(inativo)</span>':''}<div class="muted" style="font-size:12px">${p.total} lead(s) no período</div></td>
+     <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:${pct}%"></div></div><b>${p.finalScore.toFixed(1)}</b></div></td>
+     <td><b>${p.closed}</b> <span class="muted">(${conv}%)</span></td>
+     <td><b>${esc(p.avgSpeedMs!==null?formatDurationPt(p.avgSpeedMs):'—')}</b></td>
+     <td><b>${p.openTotal}</b> em aberto<div class="stage-chips" style="margin-top:4px"><span class="stage-chip">Novo: ${p.novo}</span><span class="stage-chip">Cotação: ${p.cotacao}</span><span class="stage-chip">Pendente: ${p.pendente}</span><span class="stage-chip">Atend.: ${p.atendimento}</span>${outrosChip}</div></td>
+    </tr>`;
+   }).join('');
+   const unRow=data.unassigned?`<tr><td>—</td><td><span class="muted"><b>Sem atendente</b> (${data.unassigned.total} lead(s))</span></td><td>—</td><td>${data.unassigned.closed}</td><td>${esc(data.unassigned.avgSpeedMs!==null?formatDurationPt(data.unassigned.avgSpeedMs):'—')}</td><td>${data.unassigned.openTotal} em aberto (Novo: ${data.unassigned.novo}, Cotação: ${data.unassigned.cotacao}, Pendente: ${data.unassigned.pendente}, Atend.: ${data.unassigned.atendimento})</td></tr>`:'';
+   rankWrap.innerHTML=`<table><thead><tr><th>#</th><th>Atendente</th><th>Nota (0–100)</th><th>1. Fechados</th><th>2. Tempo médio</th><th>3. Leads em aberto</th></tr></thead><tbody>${rowsHtml}${unRow}</tbody></table>`;
+  }
+ }
+ const stageWrap=$('distStageTimesWrap');
+ if(stageWrap){
+  if(!data.stageKeys.length){
+   stageWrap.innerHTML='<div class="empty">Ainda não há leads suficientes para calcular o tempo por etapa neste filtro.</div>';
+  }else{
+   const headCols=data.stageKeys.map(k=>`<th>${esc(data.allStageLabels.get(k)||k)}</th>`).join('');
+   const personRows=data.ranked.map(p=>{
+    const cells=data.stageKeys.map(k=>{
+     const agg=p.stageTotals.get(k);
+     return `<td>${agg&&agg.count?esc(formatDurationPt(agg.sum/agg.count)):'—'}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(p.name)}</b></td>${cells}</tr>`;
+   }).join('');
+   const teamCells=data.stageKeys.map(k=>{
+    const agg=data.teamStageTotals.get(k);
+    return `<td><b>${agg&&agg.count?esc(formatDurationPt(agg.sum/agg.count)):'—'}</b></td>`;
+   }).join('');
+   stageWrap.innerHTML=`<table><thead><tr><th>Atendente</th>${headCols}</tr></thead><tbody>${personRows}<tr><td><b>Média geral da equipe</b></td>${teamCells}</tr></tbody></table>`;
+  }
+ }
+ const slowWrap=$('distSlowLeadsWrap');
+ if(slowWrap){
+  if(!data.slowOpenLeads.length){
+   slowWrap.innerHTML='<div class="empty">Nenhum lead aberto neste filtro.</div>';
+  }else{
+   slowWrap.innerHTML=`<table><thead><tr><th>Lead</th><th>Formulário</th><th>Atendente</th><th>Etapa atual</th><th>Tempo na etapa</th><th>Tempo total</th><th>Ação</th></tr></thead><tbody>`+data.slowOpenLeads.map(item=>`<tr><td><b>${esc(item.name)}</b></td><td>${esc(item.formTitle)}</td><td>${esc(item.responsavel)}</td><td><span class="tag">${esc(item.stageLabel)}</span></td><td><b>${esc(formatDurationPt(item.currentStageMs))}</b></td><td>${esc(formatDurationPt(item.totalMs))}</td><td><button type="button" class="secondary small" onclick="showDetails('${esc(item.id)}')">Ver lead</button></td></tr>`).join('')+`</tbody></table>`;
+  }
+ }
+}
+function switchDashboardTab(tab){
+ if(attendant) tab='leads';
+ activeDashboardTab=tab==='distribution'?'distribution':'leads';
+ const isDist=activeDashboardTab==='distribution';
+ if($('leadsTabPanel')) $('leadsTabPanel').hidden=isDist;
+ if($('distributionTabPanel')) $('distributionTabPanel').hidden=!isDist;
+ if($('tabLeadsBtn')){
+  $('tabLeadsBtn').classList.toggle('active',!isDist);
+  $('tabLeadsBtn').setAttribute('aria-selected',String(!isDist));
+ }
+ if($('tabDistBtn')){
+  $('tabDistBtn').classList.toggle('active',isDist);
+  $('tabDistBtn').setAttribute('aria-selected',String(isDist));
+ }
+ if(isDist){
+  syncDistWeightInputs();
+  renderDistributionTab();
+  if(!teamMembersLoaded && signedIn && !temporaryAccess){
+   loadTeamMembers(true).then(()=>{if(activeDashboardTab==='distribution') renderDistributionTab();});
+  }
+  if(signedIn && !temporaryAccess){
+   teamConfigRequest(null).catch(()=>{});
+  }
+ }
+}
+$('tabLeadsBtn')?.addEventListener('click',()=>switchDashboardTab('leads'));
+$('tabDistBtn')?.addEventListener('click',()=>switchDashboardTab('distribution'));
+$('distFormFilter')?.addEventListener('change',renderDistributionTab);
+$('distPeriodFilter')?.addEventListener('change',renderDistributionTab);
+for(const inputId of ['weightClosed','weightSpeed','weightOpenQueue']){
+ $(inputId)?.addEventListener('input',()=>{
+  distributionWeights=sanitizeDistributionWeights({
+   closed:$('weightClosed')?.value,
+   speed:$('weightSpeed')?.value,
+   openQueue:$('weightOpenQueue')?.value
+  });
+  if($('distWeightsStatus')) $('distWeightsStatus').textContent='';
+  renderDistributionTab();
+ });
+}
+$('saveDistWeights')?.addEventListener('click',async()=>{
+ distributionWeights=sanitizeDistributionWeights({
+  closed:$('weightClosed')?.value,
+  speed:$('weightSpeed')?.value,
+  openQueue:$('weightOpenQueue')?.value
+ });
+ storageSet(browserStore('localStorage'),distWeightsStorage,JSON.stringify(distributionWeights));
+ syncDistWeightInputs();
+ renderDistributionTab();
+ if($('distWeightsStatus')) $('distWeightsStatus').textContent='Salvando conta…';
+ await syncCrmSettingsToSupabase();
+ if($('distWeightsStatus')) $('distWeightsStatus').textContent='Conta salva e sincronizada!';
+ showCopyToast('Conta de distribuição salva!');
+});
+$('resetDistWeights')?.addEventListener('click',async()=>{
+ distributionWeights={...defaultDistributionWeights};
+ storageSet(browserStore('localStorage'),distWeightsStorage,JSON.stringify(distributionWeights));
+ syncDistWeightInputs();
+ renderDistributionTab();
+ await syncCrmSettingsToSupabase();
+ if($('distWeightsStatus')) $('distWeightsStatus').textContent='Pesos restaurados para o padrão (40 / 35 / 25).';
+ showCopyToast('Pesos padrão restaurados!');
+});
+$('distToggleAuto')?.addEventListener('click',async()=>{
+ const btn=$('distToggleAuto');
+ btn.disabled=true;
+ try{
+  const on=await teamConfigRequest(!autoDistributionEnabled);
+  showCopyToast(on?'Distribuição automática ativada!':'Distribuição automática desativada!');
+ }catch(err){
+  showCopyToast(err.message,true);
+  btn.disabled=false;
+ }
+});
+syncDistWeightInputs();
 
 let lastFocusSync=0;
 async function syncDashboardData(){
