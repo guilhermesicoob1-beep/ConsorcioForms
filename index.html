@@ -398,6 +398,10 @@ body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc
 .lead-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .lead-col-head h3{margin:0!important}
 .lead-reply-actions{margin-top:8px}
+.lead-quote-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.lead-quote-input{width:100%;min-height:84px;max-height:180px;resize:vertical;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--text);font:500 13px/1.45 system-ui,-apple-system,sans-serif}
+.lead-quote-input:focus{outline:2px solid #00AE9D55;border-color:#00AE9D}
+body.crm-dark .lead-quote-input{background:#142529;color:#e8f2f0;border-color:#355257}
 body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#brandSettingsButton,#settingsButton,#teamButton,#dashboardTabs,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
 .dashboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .dash-tab{background:var(--white);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
@@ -2758,16 +2762,102 @@ function populateLeadAttendantSelect(lead){
  }
  select.innerHTML=optionsHtml.join('');
 }
+const leadQuotesStorageKey='crm_lead_quotes_v1';
+let localLeadQuotesCache=null;
+function readLocalLeadQuotes(){
+ if(localLeadQuotesCache) return localLeadQuotesCache;
+ try{
+  const parsed=JSON.parse(storageGet(browserStore('localStorage'),leadQuotesStorageKey)||'{}');
+  localLeadQuotesCache=parsed && typeof parsed==='object' && !Array.isArray(parsed)?parsed:{};
+ }catch{localLeadQuotesCache={};}
+ return localLeadQuotesCache;
+}
+function saveLocalLeadQuotes(){
+ try{storageSet(browserStore('localStorage'),leadQuotesStorageKey,JSON.stringify(readLocalLeadQuotes()));}catch{}
+}
+function getLeadQuote(lead){
+ if(!lead) return '';
+ const remote=forms[lead.formId]?.leadQuotes?.[lead.id];
+ if(typeof remote==='string' && remote.length) return remote;
+ const local=readLocalLeadQuotes()[lead.id];
+ return typeof local==='string'?local:'';
+}
+const leadQuoteSyncTimers=new Map();
+function saveLeadQuote(lead,text){
+ if(!lead) return;
+ const value=String(text??'');
+ const store=readLocalLeadQuotes();
+ if(value.trim()) store[lead.id]=value;
+ else delete store[lead.id];
+ saveLocalLeadQuotes();
+ if(hasOwn(forms,lead.formId)){
+  const map=forms[lead.formId].leadQuotes && typeof forms[lead.formId].leadQuotes==='object'?{...forms[lead.formId].leadQuotes}:{};
+  if(value.trim()) map[lead.id]=value;
+  else delete map[lead.id];
+  forms[lead.formId]={...forms[lead.formId],leadQuotes:map};
+ }
+ const statusEl=$('leadQuoteStatus');
+ if(attendant || !signedIn || temporaryAccess || !hasOwn(forms,lead.formId)){
+  if(statusEl) statusEl.textContent=value.trim()?'Cotação salva neste navegador.':'';
+  return;
+ }
+ if(statusEl) statusEl.textContent='Salvando cotação…';
+ const key=lead.formId+':'+lead.id;
+ if(leadQuoteSyncTimers.has(key)) clearTimeout(leadQuoteSyncTimers.get(key));
+ leadQuoteSyncTimers.set(key,setTimeout(()=>{
+  leadQuoteSyncTimers.delete(key);
+  enqueueFormPublish(async ()=>{
+   await loadFormConfig({skipApplySettings:true});
+   if(!hasOwn(forms,lead.formId)) return;
+   const latest=readLocalLeadQuotes()[lead.id]||'';
+   const map=forms[lead.formId].leadQuotes && typeof forms[lead.formId].leadQuotes==='object'?{...forms[lead.formId].leadQuotes}:{};
+   if(latest.trim()) map[lead.id]=latest;
+   else delete map[lead.id];
+   const updatedForm={...forms[lead.formId],leadQuotes:map};
+   const res=await adminRequest('form_publish',{id:lead.formId,form:updatedForm});
+   if(!res?.updated) throw Error('Não foi possível confirmar o salvamento da cotação.');
+   forms[lead.formId]=updatedForm;
+   if($('leadQuoteStatus')) $('leadQuoteStatus').textContent=latest.trim()?'Cotação salva e sincronizada.':'Cotação limpa.';
+  }).catch(err=>{
+   if($('leadQuoteStatus')) $('leadQuoteStatus').textContent='Salvo neste navegador ('+err.message+')';
+  });
+ },700));
+}
+async function copyLeadQuote(id){
+ const input=$('leadQuoteInput');
+ const l=getLeads().find(x=>String(x.id)===String(id));
+ const text=(input?input.value:getLeadQuote(l)).trim();
+ if(!text){
+  if($('leadQuoteStatus')) $('leadQuoteStatus').textContent='Nenhuma cotação preenchida para copiar.';
+  showCopyToast('Nenhuma cotação preenchida para copiar.',true);
+  return;
+ }
+ const ok=await copyTextToClipboard(text);
+ if(ok){
+  const btn=$('copyLeadQuote');
+  if(btn){
+   btn.textContent='✓ Copiado!';
+   setTimeout(()=>{if($('copyLeadQuote')===btn)btn.textContent='Copiar cotação';},1800);
+  }
+  if($('leadQuoteStatus')) $('leadQuoteStatus').textContent='Cotação copiada.';
+  showCopyToast('Cotação copiada!');
+ }else{
+  if($('leadQuoteStatus')) $('leadQuoteStatus').textContent='Não foi possível copiar automaticamente.';
+  showCopyToast('Não foi possível copiar automaticamente.',true);
+  prompt('Copie a cotação do lead:',text);
+ }
+}
 function showDetails(id){
  const l=getLeads().find(x=>x.id===id);if(!l)return;
  const modal=$('modalRoot');
  modal.classList.add('lead-modal');
+ const quoteValue=getLeadQuote(l);
  modal.innerHTML=`<div class="modal-head"><div><div class="lead-name-row"><h2 id="crmDialogTitle">${esc(l.name)}</h2><span class="attendant-pill${l.responsavel?'':' empty-attendant'}">${l.responsavel?'Atendente: '+esc(l.responsavel):'Sem atendente'}</span></div><span class="muted">Lead recebido em ${new Date(l.created).toLocaleString('pt-BR')}</span></div><button class="close" aria-label="Fechar" onclick="closeModal()">✕</button></div>
  <div class="lead-top-bar"><span id="leadStatusWrap">${statusTag(l)}</span>${attendant?'':'<label class="attendant-picker">Atendente <select id="leadAttendantSelect" aria-label="Escolher atendente"></select></label>'}<div class="lead-processes" id="leadProcesses"></div></div>
  <div class="lead-stage-times" id="leadStageTimesWrap">${renderLeadStageTimesHtml(l)}</div>
  <div class="lead-modal-body">
   <div class="lead-modal-col"><div class="lead-col-head"><h3>Informações cadastradas</h3><button type="button" class="secondary small" id="copyLeadInfo">Copiar informações</button></div><div class="detail-grid">${registeredFields(l)}</div></div>
-  <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><div class="actions lead-reply-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button></div><p id="leadActionStatus" class="hint" role="status"></p></div>
+  <div class="lead-modal-col"><h3>Respostas rápidas</h3><div class="field"><select id="leadMessageTemplate" aria-label="Selecionar resposta rápida"></select></div><div class="message" id="leadMessagePreview" role="status">Selecione uma resposta rápida para visualizar a mensagem.</div><div class="actions lead-reply-actions"><button class="primary" id="contactLead">Enviar mensagem</button><button class="secondary" id="chatLead">Abrir conversa</button><button class="secondary" id="copyLeadMessage" disabled>Copiar mensagem</button></div><p id="leadActionStatus" class="hint" role="status"></p><div class="lead-quote-box"><div class="lead-col-head"><h3>Cotação</h3><button type="button" class="primary small" id="copyLeadQuote">Copiar cotação</button></div><textarea id="leadQuoteInput" class="lead-quote-input" rows="4" aria-label="Cotação do lead" placeholder="Cole ou digite aqui a cotação deste lead...">${esc(quoteValue)}</textarea><p id="leadQuoteStatus" class="hint" role="status" style="margin:5px 0 0"></p></div></div>
  </div>
  <div class="actions lead-modal-actions"><button class="secondary" id="editCurrentLead">Editar lead</button><button class="danger" id="deleteCurrentLead">Excluir lead</button></div>`;
  for(const stage of stagesFor(l.formId)){
@@ -2775,6 +2865,8 @@ function showDetails(id){
   button.className=button.disabled?'primary':'secondary';button.onclick=()=>moveStage(l,stage.id,true);$('leadProcesses').append(button);
  }
  $('copyLeadInfo').onclick=()=>copyLeadInfo(id);
+ $('copyLeadQuote').onclick=()=>copyLeadQuote(id);
+ $('leadQuoteInput').oninput=e=>saveLeadQuote(l,e.currentTarget.value);
  if(!attendant){
   populateLeadAttendantSelect(l);
   if(!teamMembersLoaded){
