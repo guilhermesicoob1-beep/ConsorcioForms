@@ -404,7 +404,7 @@ body.crm-dark #dashboard th,body.crm-dark thead th{background:#182e32;color:#adc
 .lead-quote-input{width:100%;min-height:84px;max-height:180px;resize:vertical;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--text);font:500 13px/1.45 system-ui,-apple-system,sans-serif}
 .lead-quote-input:focus{outline:2px solid #00AE9D55;border-color:#00AE9D}
 body.crm-dark .lead-quote-input{background:#142529;color:#e8f2f0;border-color:#355257}
-body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#brandSettingsButton,#settingsButton,#teamButton,#dashboardTabs,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
+body.attendant :is(#editFormButton,#processShortcut,#quickShortcut,#importShortcut,#brandSettingsButton,#settingsButton,#dashboardTabs,.import-panel,.sorting-panel,#editCurrentLead,#deleteCurrentLead,.attendant-picker,[data-lead-action="edit"],[data-lead-action="delete"]){display:none!important}
 .dashboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .dash-tab{background:var(--white);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .dash-tab:hover{border-color:#00AE9D}
@@ -472,10 +472,10 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
  <header class="topbar"><strong id="crmBrandName">CRM</strong><div class="actions"><button class="secondary small" id="themeToggle" type="button" aria-pressed="false">☾ Tema escuro</button><button class="secondary small" id="brandSettingsButton" type="button">Personalizar nomes</button><button class="secondary small" id="settingsButton" type="button">Alterar acesso</button><button class="secondary small" onclick="logout()">Sair</button></div></header>
  <main class="wrap">
   <div id="dashboard">
-   <div class="heading"><div><h1 id="crmPanelTitle">Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="exportShortcut" type="button">Exportar planilha</button><button class="secondary" id="teamButton">Atendentes</button><button class="secondary" id="boardToggle" aria-pressed="true">Ver em lista</button></div></div>
+   <div class="heading"><div><h1 id="crmPanelTitle">Painel administrativo</h1><div class="muted">Acompanhe e gerencie seus contatos.</div></div><div class="actions"><button class="primary" id="editFormButton" type="button">Formulários</button><button class="secondary" id="quickShortcut">Respostas rápidas</button><button class="secondary" id="processShortcut">Botões de processo</button><button class="secondary" id="importShortcut" type="button">Importar leads</button><button class="secondary" id="exportShortcut" type="button">Exportar planilha</button><button class="secondary" id="boardToggle" aria-pressed="true">Ver em lista</button></div></div>
    <div class="dashboard-tabs" id="dashboardTabs" role="tablist" aria-label="Abas do painel">
     <button type="button" class="dash-tab active" id="tabLeadsBtn" role="tab" aria-selected="true" data-tab="leads">Leads recebidos</button>
-    <button type="button" class="dash-tab" id="tabDistBtn" role="tab" aria-selected="false" data-tab="distribution">Distribuição de leads</button>
+    <button type="button" class="dash-tab" id="tabDistBtn" role="tab" aria-selected="false" data-tab="distribution">Gestão de atendentes</button>
    </div>
    <div id="leadsTabPanel">
    <div class="stats">
@@ -495,12 +495,34 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
    </div>
    <div id="distributionTabPanel" hidden>
     <div class="dist-controls">
-     <div><h2 style="font-size:20px;margin:0">Distribuição de leads</h2><div class="muted">Ranking automático pela regra simples: menos leads em aberto, margem de até 2 leads decidida por taxa de conversão, fechados e tempo até atendimento.</div></div>
+     <div><h2 style="font-size:20px;margin:0">Gestão de atendentes</h2><div class="muted">Cadastre e gerencie sua equipe, acompanhe os insights de atendimento e a regra de distribuição de leads em um só lugar.</div></div>
      <div class="filters">
-      <select id="distFormFilter" aria-label="Filtrar ranking por formulário"><option value="">Todos os formulários</option></select>
-      <select id="distPeriodFilter" aria-label="Filtrar ranking por período"><option value="all">Todo o período</option><option value="today">Hoje</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select>
+      <a class="secondary small" href="?atendente" target="_blank" rel="noopener">Link de acesso dos atendentes</a>
+      <select id="distFormFilter" aria-label="Filtrar insights por formulário"><option value="">Todos os formulários</option></select>
+      <select id="distPeriodFilter" aria-label="Filtrar insights por período"><option value="all">Todo o período</option><option value="today">Hoje</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select>
       <button type="button" class="secondary small" id="distToggleAuto">Distribuição automática…</button>
      </div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+     <div class="heading" style="margin-bottom:10px"><div><h3 style="margin:0;font-size:16px">Equipe de atendentes</h3><div id="autoDistHint" class="muted" style="margin-top:2px;font-size:12.5px"></div></div><b id="autoDistTitle" style="font-size:13px">Distribuição automática: carregando…</b></div>
+     <div class="table-wrap" id="teamList" style="margin-bottom:14px">Carregando…</div>
+     <form id="resetTeamPass" hidden style="margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)">
+      <h4 id="resetTeamTitle" style="margin:0 0 8px">Redefinir senha</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+       <label class="field" style="flex:1;min-width:220px;margin:0">Nova senha<input id="replacementPassword" type="password" required autocomplete="new-password" placeholder="Digite a nova senha"></label>
+       <button class="primary small" type="submit">Salvar nova senha</button>
+       <button type="button" class="secondary small" id="cancelReplacement">Cancelar</button>
+      </div>
+     </form>
+     <h4 style="margin:14px 0 8px;font-size:14.5px">Cadastrar atendente</h4>
+     <form id="teamForm">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end">
+       <div class="field" style="margin:0"><label for="teamUser">Usuário (letras minúsculas, números, ponto, hífen ou sublinhado)</label><input id="teamUser" required minlength="3" maxlength="48" autocomplete="off" placeholder="Ex.: maria.silva"></div>
+       <div class="field" style="margin:0"><label for="teamPass">Senha</label><input id="teamPass" type="password" required autocomplete="new-password" placeholder="Digite qualquer senha"></div>
+       <div style="display:flex;gap:8px;align-items:center"><button class="primary" type="submit">Cadastrar atendente</button></div>
+      </div>
+      <p id="teamStatus" role="status" class="hint" style="margin:8px 0 0"></p>
+     </form>
     </div>
     <div class="panel" style="margin-bottom:16px">
      <b style="display:block;margin-bottom:8px">Regra de distribuição ativa</b>
@@ -512,7 +534,7 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
     </div>
     <div id="distWinnerCard" class="dist-winner" hidden></div>
     <div class="panel" style="margin-bottom:16px">
-     <h3 style="margin:0 0 10px;font-size:16px">Ranking de atendimento por atendente</h3>
+     <h3 style="margin:0 0 10px;font-size:16px">Insights e ranking por atendente</h3>
      <div class="table-wrap" id="distRankingWrap"></div>
     </div>
     <div class="panel" style="margin-bottom:16px">
@@ -572,14 +594,6 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
   <div class="actions"><button type="button" class="secondary" id="closeEditor">Voltar</button><button type="submit" class="primary">Salvar e publicar</button></div>
  </form>
 </dialog>
-<dialog id="teamDialog" class="form-card" aria-labelledby="teamTitle">
- <h2 id="teamTitle">Atendentes</h2>
- <div class="lead-top-bar" style="justify-content:space-between;margin:10px 0 12px"><div><b id="autoDistTitle">Distribuição automática: carregando…</b><div id="autoDistHint" class="muted" style="margin-top:2px"></div></div><button type="button" class="secondary small" id="toggleAutoDist" disabled>Carregando…</button></div>
- <p><a class="secondary small" href="?atendente" target="_blank" rel="noopener">Link de acesso dos atendentes</a></p><div id="teamList"></div>
- <form id="resetTeamPass" hidden><h3 id="resetTeamTitle">Redefinir senha</h3><label class="field">Nova senha (mínimo de 10 caracteres)<input id="replacementPassword" type="password" minlength="10" required autocomplete="new-password"></label><button class="primary">Salvar nova senha</button><button type="button" class="secondary" id="cancelReplacement">Cancelar</button></form><h3>Cadastrar atendente</h3>
- <form id="teamForm"><div class="field"><label for="teamUser">Usuário (letras minúsculas, números, ponto, hífen ou sublinhado)</label><input id="teamUser" required minlength="3" maxlength="48" autocomplete="off"></div>
- <div class="field"><label for="teamPass">Senha (mínimo de 10 caracteres)</label><input id="teamPass" type="password" required minlength="10" autocomplete="new-password"></div>
- <p id="teamStatus" role="status"></p><div class="actions"><button type="button" class="secondary" id="teamClose">Fechar</button><button class="primary">Cadastrar</button></div></form></dialog>
 <dialog id="brandSettings" class="form-card" aria-labelledby="brandTitle">
  <h2 id="brandTitle">Personalizar nomes do painel</h2>
  <form id="brandForm">
@@ -686,15 +700,12 @@ async function assignLeadAttendant(lead, pessoaId){
 }
 let autoDistributionEnabled=true;
 function renderAutoDistControl(){
- const title=$('autoDistTitle'), hint=$('autoDistHint'), btn=$('toggleAutoDist');
- if(title&&hint&&btn){
-  title.textContent='Distribuição automática: '+(autoDistributionEnabled?'Ativada':'Desativada');
+ const title=$('autoDistTitle'), hint=$('autoDistHint');
+ if(title) title.textContent='Distribuição automática: '+(autoDistributionEnabled?'Ativada':'Desativada');
+ if(hint){
   hint.textContent=autoDistributionEnabled
-   ?'Novos leads vão para quem tem menos cotações (empate: menos novos) e cada atendente vê apenas os seus.'
+   ?'Novos leads são distribuídos automaticamente e cada atendente vê apenas os seus.'
    :'Novos leads chegam sem atendente fixo e todos os leads aparecem para todos os atendentes.';
-  btn.textContent=autoDistributionEnabled?'Desativar distribuição':'Ativar distribuição';
-  btn.className=autoDistributionEnabled?'secondary small':'primary small';
-  btn.disabled=false;
  }
  const distBtn=$('distToggleAuto');
  if(distBtn){
@@ -717,41 +728,56 @@ async function teamConfigRequest(nextValue=null){
  renderAutoDistControl();
  return autoDistributionEnabled;
 }
-$('toggleAutoDist').onclick=async()=>{
- const btn=$('toggleAutoDist');
- btn.disabled=true;
- $('teamStatus').textContent='';
- try{
-  const on=await teamConfigRequest(!autoDistributionEnabled);
-  $('teamStatus').textContent=on
-   ?'Distribuição automática ativada. Novos leads serão distribuídos por menor carga.'
-   :'Distribuição automática desativada. Todos os leads agora aparecem para todos os atendentes.';
- }catch(err){
-  $('teamStatus').textContent=err.message;
-  btn.disabled=false;
+function renderTeamList(rows=teamMembers){
+ const list=$('teamList');
+ if(!list) return;
+ if(!Array.isArray(rows)||!rows.length){
+  list.innerHTML='<div class="empty">Nenhum atendente cadastrado.</div>';
+  return;
  }
-};
+ list.innerHTML='<table><thead><tr><th>Usuário</th><th>Status</th><th>Novos</th><th>Cotações</th><th>Ações</th></tr></thead><tbody>'+rows.map(r=>`<tr><td><b>${esc(r.nome)}</b></td><td><span class="tag">${r.ativo?'Ativo':'Inativo'}</span></td><td>${Number(r.novos||0)}</td><td>${Number(r.cotacoes||0)}</td><td><div class="actions"><button type="button" class="secondary small" data-person="${esc(r.id)}" data-active="${!r.ativo}">${r.ativo?'Desativar':'Reativar'}</button><button type="button" class="secondary small" data-reset="${esc(r.id)}" data-name="${esc(r.nome)}">Redefinir senha</button><button type="button" class="danger small" data-delete-person="${esc(r.id)}" data-name="${esc(r.nome)}">Excluir</button></div></td></tr>`).join('')+'</tbody></table>';
+}
 async function refreshTeam(){
  const [rows]=await Promise.all([adminRequest('equipe'),teamConfigRequest(null).catch(()=>{})]);
  if(Array.isArray(rows)){teamMembers=rows;teamMembersLoaded=true;}
- if(!$('teamDialog').open)return;
- $('teamList').innerHTML=rows.length?'<table><thead><tr><th>Usuário</th><th>Novos</th><th>Cotações</th><th>Recebimento</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.nome)}</td><td>${Number(r.novos)}</td><td>${Number(r.cotacoes)}</td><td><button class="secondary small" data-person="${esc(r.id)}" data-active="${!r.ativo}">${r.ativo?'Desativar':'Reativar'}</button> <button class="secondary small" data-reset="${esc(r.id)}" data-name="${esc(r.nome)}">Redefinir senha</button></td></tr>`).join('')+'</tbody></table>':'Nenhum atendente cadastrado.';
+ renderTeamList(teamMembers);
+ if(typeof renderDistributionTab==='function' && activeDashboardTab==='distribution') renderDistributionTab();
 }
-$('teamButton').onclick=()=>{$('teamStatus').textContent='';$('teamList').textContent='Carregando…';$('teamDialog').showModal();refreshTeam().catch(e=>$('teamStatus').textContent=e.message);};
-$('teamClose').onclick=()=>$('teamDialog').close();
-function clearReplacement(){$('resetTeamPass').reset();$('resetTeamPass').hidden=true;delete $('resetTeamPass').dataset.id;}
-$('cancelReplacement').onclick=clearReplacement;
-$('teamDialog').onclose=()=>{$('teamForm').reset();clearReplacement();};
-$('resetTeamPass').onsubmit=async e=>{
+function clearReplacement(){if(!$('resetTeamPass'))return;$('resetTeamPass').reset();$('resetTeamPass').hidden=true;delete $('resetTeamPass').dataset.id;}
+$('cancelReplacement')?.addEventListener('click',clearReplacement);
+$('resetTeamPass')?.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,b=e.submitter;b.disabled=true;
  try{const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/crm_equipe_senha_v1',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({token:getSessionToken(),pessoa:f.dataset.id,senha:$('replacementPassword').value})});
- const result=await response.json();if(!result.updated)throw Error(result.message||'Falha ao redefinir senha.');clearReplacement();$('teamStatus').textContent='Senha atualizada.';}catch(err){$('teamStatus').textContent=err.message;}finally{b.disabled=false;}
-};
-$('teamForm').onsubmit=async e=>{
- e.preventDefault();const button=e.submitter;button.disabled=true;
- try{await adminRequest('cadastrar',{nome:$('teamUser').value.trim(),senha:$('teamPass').value});$('teamForm').reset();$('teamStatus').textContent='Atendente cadastrado.';await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;}finally{button.disabled=false;}
-};
-$('teamList').onclick=async e=>{const reset=e.target.closest('[data-reset]');if(reset){clearReplacement();$('resetTeamPass').dataset.id=reset.dataset.reset;$('resetTeamTitle').textContent='Redefinir senha de '+reset.dataset.name;$('resetTeamPass').hidden=false;$('replacementPassword').focus();return;}const b=e.target.closest('button[data-person]');if(!b)return;b.disabled=true;try{await adminRequest('ativar',{id:b.dataset.person,ativo:b.dataset.active==='true'});await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;b.disabled=false;}};
+ const result=await response.json();if(!result.updated)throw Error(result.message||'Falha ao redefinir senha.');clearReplacement();$('teamStatus').textContent='Senha atualizada.';showCopyToast('Senha atualizada!');}catch(err){$('teamStatus').textContent=err.message;}finally{b.disabled=false;}
+});
+$('teamForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const button=e.submitter;button.disabled=true;$('teamStatus').textContent='';
+ try{await adminRequest('cadastrar',{nome:$('teamUser').value.trim(),senha:$('teamPass').value});$('teamForm').reset();$('teamStatus').textContent='Atendente cadastrado.';showCopyToast('Atendente cadastrado!');await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;}finally{button.disabled=false;}
+});
+$('teamList')?.addEventListener('click',async e=>{
+ const reset=e.target.closest('[data-reset]');
+ if(reset){clearReplacement();$('resetTeamPass').dataset.id=reset.dataset.reset;$('resetTeamTitle').textContent='Redefinir senha de '+reset.dataset.name;$('resetTeamPass').hidden=false;$('replacementPassword').focus();return;}
+ const del=e.target.closest('[data-delete-person]');
+ if(del){
+  const personId=del.dataset.deletePerson, personName=del.dataset.name||'este atendente';
+  if(!confirm(`Excluir o atendente "${personName}" definitivamente? Os leads atribuídos a ele ficarão sem atendente e não serão apagados.`)) return;
+  del.disabled=true;$('teamStatus').textContent='';
+  try{
+   const result=await adminRequest('excluir',{id:personId});
+   if(result?.updated!==true && result?.deleted!==true) throw new Error(result?.message||'Não foi possível excluir o atendente.');
+   if($('resetTeamPass')?.dataset.id===personId) clearReplacement();
+   $('teamStatus').textContent='Atendente excluído.';
+   showCopyToast('Atendente excluído!');
+   await refreshTeam();
+   await loadLeads();
+  }catch(err){$('teamStatus').textContent=err.message;del.disabled=false;}
+  return;
+ }
+ const b=e.target.closest('button[data-person]');
+ if(!b)return;
+ b.disabled=true;$('teamStatus').textContent='';
+ try{await adminRequest('ativar',{id:b.dataset.person,ativo:b.dataset.active==='true'});await refreshTeam();}catch(err){$('teamStatus').textContent=err.message;b.disabled=false;}
+});
 const getLeads=()=>leadsCache;
 let leadLoadVersion = 0;
 let pollingLeads = false;
@@ -777,9 +803,10 @@ function clearAdminSession(message = ''){
  $('filter').value='all';
  $('excelImportStatus').textContent='';
  closeModal();
- for(const id of ['teamDialog','formList','formEditor','brandSettings','accessSettings','repliesDialog','processDialog','importDialog']){
-  if($(id).open) $(id).close();
+ for(const id of ['formList','formEditor','brandSettings','accessSettings','repliesDialog','processDialog','importDialog']){
+  if($(id)?.open) $(id).close();
  }
+ clearReplacement();
  $('leadRows').replaceChildren();
  $('leadLoadStatus').textContent = '';
  if(typeof switchDashboardTab==='function') switchDashboardTab('leads');
@@ -3828,12 +3855,10 @@ function switchDashboardTab(tab){
  }
  if(isDist){
   syncDistWeightInputs();
+  renderTeamList(teamMembers);
   renderDistributionTab();
-  if(!teamMembersLoaded && signedIn && !temporaryAccess){
-   loadTeamMembers(true).then(()=>{if(activeDashboardTab==='distribution') renderDistributionTab();});
-  }
   if(signedIn && !temporaryAccess){
-   teamConfigRequest(null).catch(()=>{});
+   refreshTeam().catch(e=>{if($('teamStatus')) $('teamStatus').textContent=e.message;});
   }
  }
 }
