@@ -488,7 +488,8 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
    <div class="heading" style="margin:22px 0 12px"><div><h2 style="font-size:19px;margin:0">Leads recebidos</h2><div class="muted">Defina a prioridade dos critérios e a direção da ordenação.</div></div></div>
    <input type="hidden" id="filterForm" value="">
    <div id="formFilterButtons" class="form-filter-bar" role="group" aria-label="Filtrar por formulário"></div>
-   <div class="toolbar"><input class="search" id="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone..." oninput="renderLeads()"><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
+   <div class="toolbar"><input class="search" id="search" type="search" aria-label="Buscar lead por qualquer informação" placeholder="Buscar por nome, telefone, CPF, placa ou qualquer informação..." oninput="renderLeads()"><button type="button" class="secondary small" id="clearSearchBtn" hidden>Limpar</button><select id="filter" aria-label="Filtrar por status" onchange="renderLeads()"><option value="all">Todos os leads</option><option value="new">Novos</option><option value="responded">Em atendimento</option><option value="closed">Fechados</option></select></div>
+   <p id="searchResultInfo" class="hint" role="status" style="margin:-6px 0 10px" hidden></p>
    <div class="panel sorting-panel"><div class="heading"><div><b>Ordenação personalizada</b><p class="muted">O primeiro critério tem prioridade sobre o segundo, e assim sucessivamente.</p></div><button class="secondary small" onclick="resetSort()">Restaurar</button></div><div id="sortRules"></div></div>
    <p id="leadLoadStatus" class="hint" role="status"></p><div id="board"></div><div id="leadTable" class="table-wrap" hidden><table><thead><tr id="dynamicLeadHeaders"><th>Lead</th><th>Bem desejado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table><div id="empty" class="empty">Nenhum formulário recebido ainda.</div></div>
    </div>
@@ -1031,11 +1032,7 @@ function getLeadsForExport(){
  let list=getLeads().filter(l=>(!formId || l.formId===formId) && selectedKeys.has(leadExportStageKey(l)));
  if($('exportUseSearch')?.checked){
   const query=($('search')?.value||'').trim();
-  const nameQuery=normalizeQuestionLabel(query);
-  const phoneQuery=query.replace(/\D/g,'');
-  const phoneSearch=phoneQuery && /^[+\d().\s-]+$/.test(query);
-  list=list.filter(lead=>!query || (nameQuery && normalizeQuestionLabel(lead.name).includes(nameQuery))
-   || (phoneSearch && (String(lead.ddd)+lead.phone).includes(phoneQuery)));
+  if(query) list=list.filter(lead=>matchesLeadSearch(lead,query));
  }
  return [...list].sort(compareLeads);
 }
@@ -2710,20 +2707,90 @@ $('processForm').onsubmit=async event=>{
  }catch(e){$('processError').textContent=e.message;}
  finally{$('saveProcesses').disabled=false;}
 };
+function buildLeadSearchHaystack(lead){
+ const stageId=currentStage(lead);
+ const stageLabel=stagesFor(lead.formId).find(s=>s.id===stageId)?.label||'';
+ const formTitle=forms[lead.formId]?.title||'';
+ const phoneRaw=[lead.ddd,lead.phone].filter(Boolean).join('');
+ const parts=[
+  lead.name,
+  lead.ddd,
+  lead.phone,
+  phoneRaw,
+  lead.responsavel,
+  stageLabel,
+  formTitle,
+  lead.asset,
+  lead.other,
+  lead.value?String(lead.value):'',
+  lead.value?money(lead.value):'',
+  lead.entry?String(lead.entry):'',
+  lead.hasEntry,
+  lead.urgency,
+  lead.knows,
+  lead.intent,
+  lead.created?new Date(lead.created).toLocaleDateString('pt-BR'):'',
+  typeof getLeadQuote==='function'?getLeadQuote(lead):''
+ ];
+ for(const entry of registeredFieldEntries(lead)){
+  if(entry.label) parts.push(entry.label);
+  if(entry.value) parts.push(entry.value);
+ }
+ for(const a of lead.answers||[]){
+  if(a?.question) parts.push(a.question);
+  if(a?.answer) parts.push(a.answer);
+ }
+ const rawText=parts.filter(Boolean).join(' ');
+ const normalized=normalizeQuestionLabel(rawText);
+ const compact=normalized.replace(/\s+/g,'');
+ const digits=rawText.replace(/\D/g,'');
+ return {normalized,compact,digits};
+}
+function matchesLeadSearch(lead,query){
+ const trimmed=String(query||'').trim();
+ if(!trimmed) return true;
+ const hay=buildLeadSearchHaystack(lead);
+ const normQuery=normalizeQuestionLabel(trimmed);
+ const tokens=normQuery.split(/\s+/).filter(Boolean);
+ if(tokens.length && tokens.every(tok=>{
+  if(hay.normalized.includes(tok)) return true;
+  if(hay.compact.includes(tok)) return true;
+  const tokDigits=tok.replace(/\D/g,'');
+  if(tokDigits.length>=3 && hay.digits.includes(tokDigits)) return true;
+  return false;
+ })) return true;
+ const allDigits=trimmed.replace(/\D/g,'');
+ if(allDigits.length>=3 && /^[+\d().\s/-]+$/.test(trimmed) && hay.digits.includes(allDigits)) return true;
+ const compactQuery=normQuery.replace(/\s+/g,'');
+ if(compactQuery.length>=3 && hay.compact.includes(compactQuery)) return true;
+ return false;
+}
+$('clearSearchBtn')?.addEventListener('click',()=>{
+ $('search').value='';
+ renderLeads();
+ $('search').focus();
+});
 function renderLeads(){
 
  const formId=$('filterForm').value;
  const all=getLeads().filter(lead=>!formId || lead.formId===formId);$('countGenerated').textContent=all.length;$('countResponded').textContent=all.filter(x=>x.status==='responded').length;$('countClosed').textContent=all.filter(x=>x.status==='closed').length;$('countHot').textContent=all.filter(x=>x.status==='new').length;
  const query=$('search').value.trim();
- const nameQuery=normalizeQuestionLabel(query);
- const phoneQuery=query.replace(/\D/g,'');
- const phoneSearch=phoneQuery && /^[+\d().\s-]+$/.test(query);
  const filter=$('filter').value;
- let rows=all.filter(lead=>!query || (nameQuery && normalizeQuestionLabel(lead.name).includes(nameQuery))
-  || (phoneSearch && (String(lead.ddd)+lead.phone).includes(phoneQuery)));
+ let rows=query?all.filter(lead=>matchesLeadSearch(lead,query)):[...all];
  if(filter!=='all')rows=rows.filter(l=>l.status===filter);
  rows.sort(compareLeads);
- if(!$('board').hidden) renderBoard(rows,formId);
+ if($('clearSearchBtn')) $('clearSearchBtn').hidden=!query;
+ if($('searchResultInfo')){
+  $('searchResultInfo').hidden=!query;
+  $('searchResultInfo').textContent=query?(rows.length?`Mostrando ${rows.length} lead(s) com conexão para "${query}".`:`Nenhum lead encontrado com conexão para "${query}".`):'';
+ }
+ if(!$('board').hidden){
+  if(query && !rows.length){
+   $('board').innerHTML='<div class="empty">Nenhum lead encontrado com conexão para esta busca.</div>';
+  }else{
+   renderBoard(rows,formId);
+  }
+ }
  const columns=allCrmColumns();
  const head=$('dynamicLeadHeaders');
  head.innerHTML='<th>Lead</th><th>Bem desejado</th>'+columns.map(c=>'<th scope="col">'+esc(c.label)+'</th>').join('')+'<th>Status</th><th>Ações</th>';
