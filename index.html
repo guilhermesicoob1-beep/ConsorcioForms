@@ -495,7 +495,7 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
    </div>
    <div id="distributionTabPanel" hidden>
     <div class="dist-controls">
-     <div><h2 style="font-size:20px;margin:0">Distribuição de leads</h2><div class="muted">Configure a conta de pontuação para identificar quem está melhor no atendimento e acompanhe o tempo em cada etapa.</div></div>
+     <div><h2 style="font-size:20px;margin:0">Distribuição de leads</h2><div class="muted">Ranking automático pela regra simples: menos leads em aberto, margem de até 2 leads decidida por taxa de conversão, fechados e tempo até atendimento.</div></div>
      <div class="filters">
       <select id="distFormFilter" aria-label="Filtrar ranking por formulário"><option value="">Todos os formulários</option></select>
       <select id="distPeriodFilter" aria-label="Filtrar ranking por período"><option value="all">Todo o período</option><option value="today">Hoje</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select>
@@ -503,14 +503,12 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
      </div>
     </div>
     <div class="panel" style="margin-bottom:16px">
-     <div class="heading" style="margin:0 0 6px"><div><b>Conta para calcular quem está melhor no atendimento</b><div class="muted">Defina o peso de cada critério. O ranking recalcula na hora e gera uma nota de 0 a 100.</div></div><div class="actions"><button type="button" class="secondary small" id="resetDistWeights">Restaurar padrão</button><button type="button" class="primary small" id="saveDistWeights">Salvar conta</button></div></div>
-     <div class="dist-grid">
-      <div class="dist-weight-box"><label for="weightClosed">1. Mais fechados (peso)</label><input id="weightClosed" type="number" min="0" max="1000" step="1" value="40"><small>Quanto mais leads na etapa Fechado, maior a pontuação.</small></div>
-      <div class="dist-weight-box"><label for="weightSpeed">2. Atendimento mais rápido (peso)</label><input id="weightSpeed" type="number" min="0" max="1000" step="1" value="35"><small>Quanto menor o tempo médio para atender e avançar o lead, maior a pontuação.</small></div>
-      <div class="dist-weight-box"><label for="weightOpenQueue">3. Menos leads em aberto (peso)</label><input id="weightOpenQueue" type="number" min="0" max="1000" step="1" value="25"><small>Quanto menos leads acumulados em Novo, Cotação, Pendente e Em atendimento, maior a pontuação.</small></div>
+     <b style="display:block;margin-bottom:8px">Regra de distribuição ativa</b>
+     <div class="dist-grid" style="margin:0">
+      <div class="dist-weight-box"><strong style="font-size:13px">1. Menos leads em aberto</strong><small>Prioridade para quem tem menos leads acumulados (Novo, Cotação, Pendente e Em atendimento).</small></div>
+      <div class="dist-weight-box"><strong style="font-size:13px">2. Diferença de até 2 leads</strong><small>Se a diferença para o menor for de até 2 leads, ganha quem tiver a <b>melhor taxa de conversão</b>.</small></div>
+      <div class="dist-weight-box"><strong style="font-size:13px">3. Fechados e tempo de atendimento</strong><small>Acompanha o <b>número de fechados</b> e o <b>tempo de atendimento</b> (do <b>Novo</b> até entrar em <b>Em atendimento</b>).</small></div>
      </div>
-     <div class="dist-formula" id="distFormulaPreview"></div>
-     <p id="distWeightsStatus" class="hint" role="status" style="margin:0"></p>
     </div>
     <div id="distWinnerCard" class="dist-winner" hidden></div>
     <div class="panel" style="margin-bottom:16px">
@@ -2446,7 +2444,13 @@ function computeLeadStageDurations(lead,now=Date.now()){
   if(resolvedLabel) entry.label=resolvedLabel;
  };
  let firstResponseMs=null;
+ let timeToServiceMs=null;
  let currentStageMs=0;
+ const isServiceEntry=(stageId,label)=>{
+  const st=stages.find(s=>s.id===stageId);
+  const role=st?.role||stageRole(st?.label||label);
+  return stageId==='responded' || role==='service' || normalizeQuestionLabel(st?.label||label||'').includes('atendimento');
+ };
  if(history.length){
   const list=[...history];
   if(list[0].at>validCreated+5000 && list[0].stage!=='new'){
@@ -2464,6 +2468,9 @@ function computeLeadStageDurations(lead,now=Date.now()){
    addDur(cur.stage,cur.label,dur,isLast&&!isClosed);
    if(i===0 && (cur.stage==='new' || stages.find(s=>s.id===cur.stage)?.role==='new')){
     firstResponseMs=dur;
+   }
+   if(timeToServiceMs===null && isServiceEntry(cur.stage,cur.label)){
+    timeToServiceMs=Math.max(0,cur.at-validCreated);
    }
    if(isLast) currentStageMs=dur;
   }
@@ -2484,6 +2491,7 @@ function computeLeadStageDurations(lead,now=Date.now()){
   currentStageMs,
   totalMs,
   firstResponseMs,
+  timeToServiceMs,
   hasHistory:history.length>0,
   stages:list
  };
@@ -2491,7 +2499,8 @@ function computeLeadStageDurations(lead,now=Date.now()){
 function renderLeadStageTimesHtml(lead){
  const info=computeLeadStageDurations(lead);
  const chips=info.stages.map(s=>`<span class="stage-chip${s.active?' active-stage':''}">${esc(s.label)}: <b>${esc(s.stageId==='closed'?'Concluído':formatDurationPt(s.ms))}</b>${s.active?' (atual)':''}</span>`).join('');
- return `<span class="muted" style="font-weight:700">Tempo por etapa:</span><div class="stage-chips">${chips||'<span class="muted">Sem registro</span>'}</div>`;
+ const svcChip=info.timeToServiceMs!==null?`<span class="stage-chip">Novo → Atendimento: <b>${esc(formatDurationPt(info.timeToServiceMs))}</b></span>`:'';
+ return `<span class="muted" style="font-weight:700">Tempo por etapa:</span><div class="stage-chips">${chips||'<span class="muted">Sem registro</span>'}${svcChip}</div>`;
 }
 const stageHistorySyncTimers=new Map();
 function scheduleStageHistorySync(formId){
@@ -3621,7 +3630,7 @@ function filterLeadsByPeriod(list,period){
   return Number.isFinite(t) && t>=cutoff;
  });
 }
-function computeDistributionMetrics(leads,weights,now=Date.now()){
+function computeDistributionMetrics(leads,now=Date.now()){
  const byPerson=new Map();
  const ensurePerson=(name,active=true)=>{
   const key=name||'Sem atendente';
@@ -3638,7 +3647,7 @@ function computeDistributionMetrics(leads,weights,now=Date.now()){
     atendimento:0,
     outros:0,
     openTotal:0,
-    speedSamples:[],
+    serviceTimeSamples:[],
     stageTotals:new Map()
    });
   }
@@ -3660,8 +3669,8 @@ function computeDistributionMetrics(leads,weights,now=Date.now()){
    person.openTotal++;
   }
   const dur=computeLeadStageDurations(lead,now);
-  if(dur.firstResponseMs!==null && Number.isFinite(dur.firstResponseMs)){
-   person.speedSamples.push(dur.firstResponseMs);
+  if(dur.timeToServiceMs!==null && Number.isFinite(dur.timeToServiceMs)){
+   person.serviceTimeSamples.push(dur.timeToServiceMs);
   }
   for(const st of dur.stages){
    if(st.stageId==='closed') continue;
@@ -3689,63 +3698,59 @@ function computeDistributionMetrics(leads,weights,now=Date.now()){
  slowOpenLeads.sort((a,b)=>b.currentStageMs-a.currentStageMs);
  const ranked=[...byPerson.values()].filter(p=>!p.isUnassigned);
  const unassigned=byPerson.get('Sem atendente')||null;
- const w1=weights.closed, w2=weights.speed, w3=weights.openQueue;
- const wSum=w1+w2+w3;
- const eff1=wSum>0?w1/wSum:1/3;
- const eff2=wSum>0?w2/wSum:1/3;
- const eff3=wSum>0?w3/wSum:1/3;
- const maxClosed=ranked.reduce((m,p)=>Math.max(m,p.closed),0);
- const speedAverages=ranked.map(p=>p.speedSamples.length?p.speedSamples.reduce((a,b)=>a+b,0)/p.speedSamples.length:null);
- const validSpeeds=speedAverages.filter(v=>v!==null);
- const minSpeed=validSpeeds.length?Math.min(...validSpeeds):null;
- const maxSpeed=validSpeeds.length?Math.max(...validSpeeds):null;
- const openCounts=ranked.map(p=>p.openTotal);
- const minOpen=openCounts.length?Math.min(...openCounts):0;
- const maxOpen=openCounts.length?Math.max(...openCounts):0;
- ranked.forEach((p,idx)=>{
-  const avgSpeed=speedAverages[idx];
-  p.avgSpeedMs=avgSpeed;
-  p.scoreClosed=maxClosed>0?(p.closed/maxClosed)*100:0;
-  if(avgSpeed===null){
-   p.scoreSpeed=50;
-  }else if(maxSpeed===minSpeed){
-   p.scoreSpeed=100;
-  }else{
-   p.scoreSpeed=((maxSpeed-avgSpeed)/(maxSpeed-minSpeed))*100;
-  }
-  if(maxOpen===minOpen){
-   p.scoreOpen=100;
-  }else{
-   p.scoreOpen=((maxOpen-p.openTotal)/(maxOpen-minOpen))*100;
-  }
-  p.finalScore=Math.round((p.scoreClosed*eff1 + p.scoreSpeed*eff2 + p.scoreOpen*eff3)*10)/10;
+ const activeCandidates=ranked.filter(p=>p.active!==false);
+ const basePool=activeCandidates.length?activeCandidates:ranked;
+ const minOpen=basePool.length?Math.min(...basePool.map(p=>p.openTotal)):0;
+ const LEAD_DIFF_MARGIN=2;
+ ranked.forEach(p=>{
+  p.conversionRate=p.total>0?Math.round((p.closed/p.total)*1000)/10:0;
+  p.avgServiceMs=p.serviceTimeSamples.length?p.serviceTimeSamples.reduce((a,b)=>a+b,0)/p.serviceTimeSamples.length:null;
+  p.diffFromMin=p.openTotal-minOpen;
+  p.withinMargin=p.active!==false && p.diffFromMin<=LEAD_DIFF_MARGIN;
  });
- ranked.sort((a,b)=>
-  (b.finalScore-a.finalScore) ||
-  (b.closed-a.closed) ||
-  (a.openTotal-b.openTotal) ||
-  ((a.avgSpeedMs??Infinity)-(b.avgSpeedMs??Infinity)) ||
-  a.name.localeCompare(b.name,'pt-BR')
- );
+ if(unassigned){
+  unassigned.conversionRate=unassigned.total>0?Math.round((unassigned.closed/unassigned.total)*1000)/10:0;
+  unassigned.avgServiceMs=unassigned.serviceTimeSamples.length?unassigned.serviceTimeSamples.reduce((a,b)=>a+b,0)/unassigned.serviceTimeSamples.length:null;
+ }
+ ranked.sort((a,b)=>{
+  const aActive=a.active!==false?1:0, bActive=b.active!==false?1:0;
+  if(aActive!==bActive) return bActive-aActive;
+  const aIn=a.withinMargin?1:0, bIn=b.withinMargin?1:0;
+  if(aIn!==bIn) return bIn-aIn;
+  if(aIn && bIn){
+   return (b.conversionRate-a.conversionRate) ||
+    (b.closed-a.closed) ||
+    ((a.avgServiceMs??Infinity)-(b.avgServiceMs??Infinity)) ||
+    (a.openTotal-b.openTotal) ||
+    a.name.localeCompare(b.name,'pt-BR');
+  }
+  return (a.openTotal-b.openTotal) ||
+   (b.conversionRate-a.conversionRate) ||
+   (b.closed-a.closed) ||
+   ((a.avgServiceMs??Infinity)-(b.avgServiceMs??Infinity)) ||
+   a.name.localeCompare(b.name,'pt-BR');
+ });
  const stageKeys=[...allStageLabels.keys()];
- return {ranked,unassigned,stageKeys,allStageLabels,teamStageTotals,slowOpenLeads:slowOpenLeads.slice(0,10)};
+ return {ranked,unassigned,minOpen,margin:LEAD_DIFF_MARGIN,stageKeys,allStageLabels,teamStageTotals,slowOpenLeads:slowOpenLeads.slice(0,10)};
 }
 function renderDistributionTab(){
  if(attendant) return;
  refreshDistFormFilter();
- updateDistFormulaPreview();
  renderAutoDistControl();
  const formId=$('distFormFilter')?.value||'';
  const period=$('distPeriodFilter')?.value||'all';
  let leads=getLeads().filter(l=>!formId || l.formId===formId);
  leads=filterLeadsByPeriod(leads,period);
- const data=computeDistributionMetrics(leads,distributionWeights);
+ const data=computeDistributionMetrics(leads);
  const winnerCard=$('distWinnerCard');
  if(winnerCard){
   const best=data.ranked.find(p=>p.active!==false) || data.ranked[0];
   if(best){
+   const reason=best.diffFromMin===0
+    ? `Menor fila em aberto (${best.openTotal}) · Conversão: ${best.conversionRate.toFixed(1)}%`
+    : `Diferença de +${best.diffFromMin} lead(s) (margem até 2) · Melhor taxa de conversão: ${best.conversionRate.toFixed(1)}%`;
    winnerCard.hidden=false;
-   winnerCard.innerHTML=`<div><div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Melhor no atendimento pela sua conta</div><h3 style="margin:4px 0 4px;font-size:20px">${esc(best.name)} <span class="rank-badge rank-1">1º · ${best.finalScore.toFixed(1)} pts</span></h3><div class="muted" style="font-size:13px">${best.closed} fechado(s) · Tempo médio: <b>${esc(best.avgSpeedMs!==null?formatDurationPt(best.avgSpeedMs):'Sem histórico')}</b> · Fila aberta: <b>${best.openTotal}</b> lead(s)</div></div><div class="stage-chips"><span class="stage-chip">Novo: <b>${best.novo}</b></span><span class="stage-chip">Cotação: <b>${best.cotacao}</b></span><span class="stage-chip">Pendente: <b>${best.pendente}</b></span><span class="stage-chip">Em atendimento: <b>${best.atendimento}</b></span></div>`;
+   winnerCard.innerHTML=`<div><div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Próximo recomendado para receber lead</div><h3 style="margin:4px 0 4px;font-size:20px">${esc(best.name)} <span class="rank-badge rank-1">1º lugar</span></h3><div class="muted" style="font-size:13px">${esc(reason)} · Fechados: <b>${best.closed}</b> · Tempo até atendimento: <b>${esc(best.avgServiceMs!==null?formatDurationPt(best.avgServiceMs):'Sem histórico')}</b></div></div><div class="stage-chips"><span class="stage-chip">Novo: <b>${best.novo}</b></span><span class="stage-chip">Cotação: <b>${best.cotacao}</b></span><span class="stage-chip">Pendente: <b>${best.pendente}</b></span><span class="stage-chip">Em atendimento: <b>${best.atendimento}</b></span></div>`;
   }else{
    winnerCard.hidden=true;
   }
@@ -3756,20 +3761,26 @@ function renderDistributionTab(){
    rankWrap.innerHTML='<div class="empty">Nenhum atendente cadastrado ou atribuído aos leads neste filtro.</div>';
   }else{
    const rowsHtml=data.ranked.map((p,i)=>{
-    const conv=p.total?Math.round((p.closed/p.total)*100):0;
-    const pct=Math.max(0,Math.min(100,Math.round(p.finalScore)));
+    const pct=Math.max(0,Math.min(100,Math.round(p.conversionRate)));
     const outrosChip=p.outros?`<span class="stage-chip">Outros: <b>${p.outros}</b></span>`:'';
+    const marginBadge=p.active===false
+     ? ''
+     : (p.diffFromMin===0
+      ? '<span class="stage-chip active-stage">Menor fila</span>'
+      : (p.withinMargin
+       ? `<span class="stage-chip active-stage">+${p.diffFromMin} (margem ≤ 2)</span>`
+       : `<span class="stage-chip">+${p.diffFromMin} acima</span>`));
     return `<tr>
      <td><span class="rank-badge${i===0?' rank-1':''}">${i+1}º</span></td>
      <td><b>${esc(p.name)}</b>${p.active===false?' <span class="muted">(inativo)</span>':''}<div class="muted" style="font-size:12px">${p.total} lead(s) no período</div></td>
-     <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:${pct}%"></div></div><b>${p.finalScore.toFixed(1)}</b></div></td>
-     <td><b>${p.closed}</b> <span class="muted">(${conv}%)</span></td>
-     <td><b>${esc(p.avgSpeedMs!==null?formatDurationPt(p.avgSpeedMs):'—')}</b></td>
-     <td><b>${p.openTotal}</b> em aberto<div class="stage-chips" style="margin-top:4px"><span class="stage-chip">Novo: ${p.novo}</span><span class="stage-chip">Cotação: ${p.cotacao}</span><span class="stage-chip">Pendente: ${p.pendente}</span><span class="stage-chip">Atend.: ${p.atendimento}</span>${outrosChip}</div></td>
+     <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>${p.openTotal} em aberto</b>${marginBadge}</div><div class="stage-chips" style="margin-top:4px"><span class="stage-chip">Novo: ${p.novo}</span><span class="stage-chip">Cotação: ${p.cotacao}</span><span class="stage-chip">Pendente: ${p.pendente}</span><span class="stage-chip">Atend.: ${p.atendimento}</span>${outrosChip}</div></td>
+     <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:${pct}%"></div></div><b>${p.conversionRate.toFixed(1)}%</b></div></td>
+     <td><b>${p.closed}</b> <span class="muted">de ${p.total}</span></td>
+     <td><b>${esc(p.avgServiceMs!==null?formatDurationPt(p.avgServiceMs):'—')}</b></td>
     </tr>`;
    }).join('');
-   const unRow=data.unassigned?`<tr><td>—</td><td><span class="muted"><b>Sem atendente</b> (${data.unassigned.total} lead(s))</span></td><td>—</td><td>${data.unassigned.closed}</td><td>${esc(data.unassigned.avgSpeedMs!==null?formatDurationPt(data.unassigned.avgSpeedMs):'—')}</td><td>${data.unassigned.openTotal} em aberto (Novo: ${data.unassigned.novo}, Cotação: ${data.unassigned.cotacao}, Pendente: ${data.unassigned.pendente}, Atend.: ${data.unassigned.atendimento})</td></tr>`:'';
-   rankWrap.innerHTML=`<table><thead><tr><th>#</th><th>Atendente</th><th>Nota (0–100)</th><th>1. Fechados</th><th>2. Tempo médio</th><th>3. Leads em aberto</th></tr></thead><tbody>${rowsHtml}${unRow}</tbody></table>`;
+   const unRow=data.unassigned?`<tr><td>—</td><td><span class="muted"><b>Sem atendente</b> (${data.unassigned.total} lead(s))</span></td><td>${data.unassigned.openTotal} em aberto (Novo: ${data.unassigned.novo}, Cotação: ${data.unassigned.cotacao}, Pendente: ${data.unassigned.pendente}, Atend.: ${data.unassigned.atendimento})</td><td>${data.unassigned.conversionRate.toFixed(1)}%</td><td>${data.unassigned.closed}</td><td>${esc(data.unassigned.avgServiceMs!==null?formatDurationPt(data.unassigned.avgServiceMs):'—')}</td></tr>`:'';
+   rankWrap.innerHTML=`<table><thead><tr><th>#</th><th>Atendente</th><th>Leads em aberto</th><th>Taxa de conversão</th><th>Fechados</th><th>Tempo de atendimento (Novo → Atend.)</th></tr></thead><tbody>${rowsHtml}${unRow}</tbody></table>`;
   }
  }
  const stageWrap=$('distStageTimesWrap');
