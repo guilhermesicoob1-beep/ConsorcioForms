@@ -1790,6 +1790,49 @@ function renderFormEditor(draft){
  };
 }
 
+function buildDuplicateForm(source, sourceId, existingForms = forms){
+ const baseRaw = String(source?.title || defaultConfig.title).trim();
+ const base = baseRaw.replace(/\s*\(cópia(?:\s+\d+)?\)\s*$/i, '').trim() || defaultConfig.title;
+ const existingTitles = new Set(Object.values(existingForms || {}).map(f => String(f?.title || '').trim().toLowerCase()));
+ let title = base + ' (cópia)';
+ let n = 2;
+ while(existingTitles.has(title.toLowerCase())){
+  title = `${base} (cópia ${n++})`;
+ }
+ const copy = cloneData(source || {});
+ copy.title = title;
+ copy.expectationBars = normalizeExpectationBars(source || {}, sourceId);
+ delete copy.leadStages;
+ delete copy.crmSettings;
+ delete copy.slug;
+ delete copy.customDomain;
+ return copy;
+}
+
+async function duplicateForm(id, button){
+ if(!signedIn || temporaryAccess) return;
+ const prevText = button ? button.textContent : '';
+ if(button){ button.disabled = true; button.textContent = 'Duplicando…'; }
+ try{
+  const newId = makeId();
+  await enqueueFormPublish(async ()=>{
+   await loadFormConfig({skipApplySettings:true});
+   if(!hasOwn(forms, id)) throw new Error('Formulário original não encontrado.');
+   const copy = buildDuplicateForm(forms[id], id, forms);
+   const result = await adminRequest('form_publish', {id:newId, form:copy});
+   if(!result?.updated) throw new Error('A duplicação não foi confirmada.');
+   forms[newId] = copy;
+  });
+  updateFormFilter();
+  refreshImportFormSelect();
+  renderFormList();
+  showCopyToast('Formulário duplicado!');
+ }catch(error){
+  alert('Não foi possível duplicar o formulário: ' + error.message);
+  if(button && button.isConnected){ button.disabled = false; button.textContent = prevText || 'Duplicar'; }
+ }
+}
+
 function renderFormList(){
  const container = $('publishedForms');
  container.replaceChildren();
@@ -1806,6 +1849,12 @@ function renderFormList(){
   edit.className = 'secondary';
   edit.textContent = 'Editar';
   edit.onclick = ()=>openFormEditor(id);
+  const dup = document.createElement('button');
+  dup.type = 'button';
+  dup.className = 'secondary';
+  dup.textContent = 'Duplicar';
+  dup.title = 'Criar uma cópia deste formulário com link próprio';
+  dup.onclick = ()=>duplicateForm(id, dup);
   const open = document.createElement('a');
   open.className = 'form-open-link';
   open.setAttribute('aria-label','Abrir formulário para preenchimento');
@@ -1821,7 +1870,7 @@ function renderFormList(){
   const copy=document.createElement('button');
   copy.type='button';copy.className='secondary';copy.textContent=link.searchParams.has('f')?'Copiar link curto':'Copiar link';
   copy.onclick=()=>copyFormLink(link.href);
-  actions.append(edit,open,copy,remove);
+  actions.append(edit,dup,open,copy,remove);
   row.append(title,actions);
   container.append(row);
  }
