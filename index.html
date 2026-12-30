@@ -2341,6 +2341,9 @@ function attachExpectationBars(form){
  }else if(exp.position === 'value'){
   const valueField = vInputInit?.closest('.field');
   if(valueField){
+   const origLabel = valueField.querySelector('label[for="'+vInputInit.id+'"]') || valueField.querySelector(':scope > label');
+   if(origLabel) origLabel.classList.add('hidden');
+   vInputInit.classList.add('hidden');
    valueField.prepend(box);
   }else{
    const step = document.createElement('div');
