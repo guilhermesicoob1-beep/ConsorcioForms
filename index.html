@@ -449,6 +449,31 @@ body.crm-dark .export-stage-opt:has(input:checked){background:#163834;border-col
 .copy-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.25;background:#0d2b2b;color:#fff;border:1px solid #00ae9d88;box-shadow:0 8px 24px #00000040;opacity:0;pointer-events:none;z-index:2147483647;transition:opacity .18s ease,transform .18s ease;max-width:min(92vw,360px);text-align:center}
 .copy-toast.show{opacity:1;transform:translate(-50%,0)}
 .copy-toast.error{background:#7f1d1d;border-color:#f8717188}
+.expectation-editor-panel{margin:20px 0 24px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.expectation-editor-panel h3{margin:0 0 6px!important;padding:0!important;border:0!important;font-size:17px}
+.expectation-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.expectation-editor-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.expectation-editor-panel .field{margin:0}
+.expectation-preview-pill{margin-top:12px;padding:10px 13px;border-radius:11px;background:var(--white);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--text)}
+body.crm-dark .expectation-editor-panel{background:#102326;border-color:#355257}
+body.crm-dark .expectation-preview-pill{background:#192f33;border-color:#355257}
+@media(max-width:620px){.expectation-editor-grid,.expectation-editor-grid-3{grid-template-columns:1fr}}
+.expectation-bars-box{display:grid;gap:14px;margin:4px 0 6px}
+.expectation-bars-top{margin:0 0 18px;padding:16px;border-radius:18px;background:var(--form-input-bg,#ffffff12);border:1px solid var(--form-input-border,#ffffff33)}
+.expectation-bars-head{display:flex;flex-direction:column;gap:4px}
+.expectation-bars-head strong{font-size:18px;line-height:1.25}
+.expectation-bars-head span{font-size:13px;color:var(--form-muted,#c7d9d4)}
+.exp-slider-card{padding:15px 16px;border-radius:16px;background:var(--form-input-bg,#ffffff14);border:1px solid var(--form-input-border,#ffffff33);display:grid;gap:10px}
+.exp-slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.exp-slider-label{font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--form-muted,#d0e9e6)}
+.exp-slider-value{font-size:clamp(22px,4.5vw,28px);font-weight:800;letter-spacing:-.02em;color:var(--form-text,#fff)}
+.exp-slider-value small{font-size:13px;font-weight:600;opacity:.85;margin-left:3px}
+.form-page input.exp-range{appearance:none;-webkit-appearance:none;width:100%;height:10px;min-height:10px!important;padding:0!important;border:0!important;border-radius:999px!important;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--form-accent,#00AE9D) 0%,var(--form-accent,#00AE9D) var(--pct,20%),color-mix(in srgb,var(--form-text,#fff) 22%,transparent) var(--pct,20%),color-mix(in srgb,var(--form-text,#fff) 22%,transparent) 100%)!important}
+.form-page input.exp-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:var(--form-accent,#00AE9D);border:3px solid #fff;box-shadow:0 2px 10px #00000045;cursor:grab;transition:transform .12s ease}
+.form-page input.exp-range::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.1)}
+.form-page input.exp-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--form-accent,#00AE9D);border:3px solid #fff;box-shadow:0 2px 10px #00000045;cursor:grab}
+.exp-limits{display:flex;justify-content:space-between;font-size:11.5px;color:var(--form-muted,#c7d9d4);opacity:.9}
+.exp-note{font-size:11.5px;line-height:1.45;color:var(--form-muted,#c7d9d4);margin:0}
 </style>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>.import-panel{margin:16px 0;padding:19px;border:1px solid var(--line);border-radius:16px;background:var(--white)}.import-panel .actions{margin-top:13px}.variable-chip{padding:7px 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;font-size:12px}.variable-grid{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.variable-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:8px 0}.variable-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--text)}@media(max-width:600px){.variable-row{grid-template-columns:1fr 1fr}.variable-row button{grid-column:1/-1}}</style>
@@ -1269,6 +1294,42 @@ function leadFieldFromHistory(answers,role){
  return item?String(item.answer).trim():'';
 }
 const seguroFormId = 'c258865a-3d97-4bcc-a56d-32a94d92c5e1';
+const consorcioFormId = '59c5c5fb-7999-4b8c-ba55-fada3a0ab892';
+const defaultExpectationBars = {
+ enabled: false,
+ position: 'first',
+ refAsset: 100000,
+ refInstallment: 500,
+ minAsset: 10000,
+ maxAsset: 500000,
+ stepAsset: 5000
+};
+function formatMoneyInput(value){
+ const num = Number(value);
+ if(!Number.isFinite(num)) return '';
+ const hasCents = Math.abs(num - Math.round(num)) > 0.001;
+ return num.toLocaleString('pt-BR', {minimumFractionDigits: hasCents ? 2 : 0, maximumFractionDigits: hasCents ? 2 : 0});
+}
+function formatMoneyBR(value){
+ const num = Number(value || 0);
+ const hasCents = Math.abs(num - Math.round(num)) > 0.001;
+ return num.toLocaleString('pt-BR', {style:'currency', currency:'BRL', minimumFractionDigits: hasCents ? 2 : 0, maximumFractionDigits: hasCents ? 2 : 0});
+}
+function normalizeExpectationBars(saved = {}, formId = null){
+ const raw = saved && typeof saved.expectationBars === 'object' && saved.expectationBars ? saved.expectationBars : null;
+ const isConsorcio = formId === consorcioFormId || (formId !== seguroFormId && /cons[oó]rcio/i.test(String(saved?.title || '')));
+ const enabled = raw ? !!raw.enabled : isConsorcio;
+ const refAsset = Number(raw?.refAsset) > 0 ? Number(raw.refAsset) : defaultExpectationBars.refAsset;
+ const refInstallment = Number(raw?.refInstallment) > 0 ? Number(raw.refInstallment) : defaultExpectationBars.refInstallment;
+ let stepAsset = Number(raw?.stepAsset) > 0 ? Number(raw.stepAsset) : defaultExpectationBars.stepAsset;
+ let minAsset = Number(raw?.minAsset) > 0 ? Number(raw.minAsset) : defaultExpectationBars.minAsset;
+ let maxAsset = Number(raw?.maxAsset) > minAsset ? Number(raw.maxAsset) : defaultExpectationBars.maxAsset;
+ if(refAsset < minAsset) minAsset = Math.max(1000, Math.floor(refAsset * 0.5 / stepAsset) * stepAsset || 1000);
+ if(refAsset > maxAsset) maxAsset = Math.ceil(refAsset * 2 / stepAsset) * stepAsset;
+ if(maxAsset <= minAsset) maxAsset = minAsset + Math.max(stepAsset * 10, 100000);
+ const pos = ['first','value','top'].includes(raw?.position) ? raw.position : defaultExpectationBars.position;
+ return {enabled, position:pos, refAsset, refInstallment, minAsset, maxAsset, stepAsset};
+}
 const formLinkParams = new URLSearchParams(location.search);
 const publicFormId = formLinkParams.get('form') ?? decodeShortFormId(formLinkParams.get('f'));
 const isPublicFormLink = (formLinkParams.has('form') || formLinkParams.has('f')) && !formLinkParams.has('admin') && !formLinkParams.has('atendente');
@@ -1303,6 +1364,7 @@ function trackMetaLead(eventId){
 
 function decodeShortFormId(code){
  if(code==='seguro' || code==='cotacao') return seguroFormId;
+ if(code==='consorcio') return consorcioFormId;
  if(code==='p') return 'principal';
  if(code?.length!==22 || !/^[A-Za-z0-9_-]{21}[AQgw]$/.test(code)) return null;
  const bytes=atob(code.replace(/-/g,'+').replace(/_/g,'/')+'==');
@@ -1310,11 +1372,12 @@ function decodeShortFormId(code){
  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
 }
 
-function normalizeForm(saved = {}){
+function normalizeForm(saved = {}, formId = null){
  return {...defaultConfig, ...saved,
   questions:{...baseQuestions,...saved.questions},
   rules:{...defaultConfig.rules,...saved.rules},
-  extra:Array.isArray(saved.extra)?saved.extra:[]};
+  extra:Array.isArray(saved.extra)?saved.extra:[],
+  expectationBars:normalizeExpectationBars(saved, formId)};
 }
 
 function formLink(id){
@@ -1401,7 +1464,8 @@ async function loadFormConfig(options = {}){
   const saved = await adminRequest('form_read');
   if(!saved || typeof saved!=='object' || Array.isArray(saved)) throw new Error('Configuração inválida.');
   forms = saved.forms ?? {principal:saved};
-  config = normalizeForm(forms[publicFormId || 'principal']);
+  const activeId = publicFormId || 'principal';
+  config = normalizeForm(forms[activeId], activeId);
   configAvailable = true;
   updateFormFilter();
   refreshImportFormSelect();
@@ -1603,6 +1667,25 @@ function renderFormEditor(draft){
  '</div></div>'+
   `<div class="appearance-options"><div class="field"><label>Estilo do fundo</label><select name="backgroundMode" id="backgroundMode"><option value="solid">Cor sólida</option><option value="gradient">Degradê</option></select></div><div class="gradient-studio" id="gradientStudio" hidden><label>Escolha um degradê</label><div class="gradient-presets" id="gradientPresets"></div><div class="gradient-controls"><div class="field"><label>Cor inicial</label><div class="gradient-color-row"><input type="color" id="gradientStartPicker" aria-label="Selecionar cor inicial"><input type="text" id="gradientStartHex" maxlength="7" aria-label="HEX da cor inicial"></div></div><div class="field"><label>Cor final</label><div class="gradient-color-row"><input type="color" name="gradientEnd" id="gradientEnd" value="${esc(draft.gradientEnd||'#003641')}"><input type="text" id="gradientEndHex" maxlength="7" aria-label="HEX da cor final"></div></div></div><label>Direção do degradê</label><div class="gradient-directions" id="gradientDirections"></div><div class="gradient-angle-line"><input type="range" id="gradientAngleSlider" min="0" max="360" step="1" aria-label="Ângulo do degradê"><input type="number" name="gradientAngle" id="gradientAngle" min="0" max="360" value="${esc(draft.gradientAngle??135)}" aria-label="Ângulo em graus"><span>graus</span></div></div><label class="toggle-row"><input type="checkbox" name="extendBanner" ${draft.extendBanner?'checked':''}> Estender as cores do banner para o fundo (efeito ambiente)</label><label class="toggle-row"><input type="checkbox" name="bannerGlow" ${draft.bannerGlow!==false?'checked':''}> Brilho nos botões (cor principal do formulário)</label></div><div id="appearancePreview" class="appearance-preview">Prévia do fundo</div>`+
   '<section class="crm-fields-panel"><div class="crm-fields-head"><div><h3>Campos e filtros do CRM</h3><p class="hint">Defina quais respostas aparecerão no CRM e na planilha de leads.</p></div></div><div id="crmColumnsEditor"></div><button type="button" class="secondary" id="addCrmColumn">＋ Adicionar campo ao CRM</button><p class="crm-fields-note">Os campos ativados ficam disponíveis em <b>Usar no CRM</b> e aparecem na tabela de leads. Use ↑ e ↓ para ordenar.</p></section>'+
+  (()=>{const exp=normalizeExpectationBars(draft,editingFormId);return '<section class="expectation-editor-panel"><h3>Barras de expectativa (Valor do bem e Parcela)</h3><p class="hint" style="margin:0 0 10px">Informe uma cotação de exemplo (valor do bem e valor da parcela). Ao arrastar uma barra no formulário, a outra sobe ou desce na mesma proporção.</p>'+
+  '<label class="toggle-row" style="margin:0"><input type="checkbox" id="expEnabled" name="exp-enabled"'+(exp.enabled?' checked':'')+'> Ativar barras de expectativa neste formulário</label>'+
+  '<div id="expConfigFields"'+(exp.enabled?'':' hidden')+'>'+
+  '<div class="expectation-editor-grid">'+
+   '<div class="field"><label for="expRefAsset">Valor do bem — cotação de exemplo (R$)</label><input id="expRefAsset" name="exp-refAsset" inputmode="decimal" placeholder="100.000" value="'+esc(formatMoneyInput(exp.refAsset))+'"></div>'+
+   '<div class="field"><label for="expRefInstallment">Valor da parcela — cotação de exemplo (R$)</label><input id="expRefInstallment" name="exp-refInstallment" inputmode="decimal" placeholder="500" value="'+esc(formatMoneyInput(exp.refInstallment))+'"></div>'+
+  '</div>'+
+  '<div id="expRatioPreview" class="expectation-preview-pill"></div>'+
+  '<div class="expectation-editor-grid-3">'+
+   '<div class="field"><label for="expMinAsset">Mínimo do bem (R$)</label><input id="expMinAsset" name="exp-minAsset" inputmode="decimal" placeholder="10.000" value="'+esc(formatMoneyInput(exp.minAsset))+'"></div>'+
+   '<div class="field"><label for="expMaxAsset">Máximo do bem (R$)</label><input id="expMaxAsset" name="exp-maxAsset" inputmode="decimal" placeholder="500.000" value="'+esc(formatMoneyInput(exp.maxAsset))+'"></div>'+
+   '<div class="field"><label for="expStepAsset">Incremento da barra (R$)</label><input id="expStepAsset" name="exp-stepAsset" inputmode="decimal" placeholder="5.000" value="'+esc(formatMoneyInput(exp.stepAsset))+'"></div>'+
+  '</div>'+
+  '<div class="field" style="margin-top:10px"><label for="expPosition">Onde exibir as barras no formulário</label><select id="expPosition" name="exp-position">'+
+   '<option value="first"'+(exp.position==='first'?' selected':'')+'>No início do formulário (1ª etapa)</option>'+
+   '<option value="value"'+(exp.position==='value'?' selected':'')+'>Na pergunta de valor do bem</option>'+
+   '<option value="top"'+(exp.position==='top'?' selected':'')+'>Sempre visível no topo do formulário</option>'+
+  '</select></div>'+
+  '</div></section>';})()+
   '<h3>Perguntas do formulário</h3>'+
  (editorLegacy ? Object.keys(baseQuestions).map(key=>editField(baseQuestions[key],'legacy-'+key,draft.questions[key],'required maxlength="200"')).join('')+
  '<p><label>Detalhar o bem <select name="rule-other">'+options(['Outro','Sempre'],draft.rules.other)+'</select></label></p>'+
@@ -1670,6 +1753,26 @@ function renderFormEditor(draft){
  };
  crmColumns(draft).forEach(addCrmColumnEditor);
  $('addCrmColumn').onclick=()=>addCrmColumnEditor();
+ {
+  const expToggle=$('expEnabled'), expBox=$('expConfigFields'), expPrev=$('expRatioPreview');
+  const expAsset=$('expRefAsset'), expInst=$('expRefInstallment');
+  const updateExpPreview=()=>{
+   if(!expPrev) return;
+   const a=moneyNumber(expAsset?.value), p=moneyNumber(expInst?.value);
+   if(a>0 && p>0){
+    const doubledAsset=a*2, doubledInst=Math.round((p*2)*100)/100;
+    expPrev.innerHTML=`<b>Proporção ativa:</b> bem de <b>${esc(formatMoneyBR(a))}</b> → parcela de <b>${esc(formatMoneyBR(p))}</b> · se aumentar o bem para <b>${esc(formatMoneyBR(doubledAsset))}</b>, a parcela sobe para <b>${esc(formatMoneyBR(doubledInst))}</b>.`;
+   }else{
+    expPrev.textContent='Informe valores maiores que zero para o bem e para a parcela de exemplo.';
+   }
+  };
+  if(expToggle && expBox){
+   expToggle.addEventListener('change',()=>{expBox.hidden=!expToggle.checked;updateExpPreview();});
+  }
+  expAsset?.addEventListener('input',updateExpPreview);
+  expInst?.addEventListener('input',updateExpPreview);
+  updateExpPreview();
+ }
  (Array.isArray(draft.extra)?draft.extra:[]).forEach(addQuestionEditor);
  refreshRoutes();
  $('addExtra').onclick = ()=>{
@@ -1735,7 +1838,7 @@ function openFormEditor(id){
   ? 'Ao publicar, o formulário continua no mesmo link.'
   : 'Ao publicar, este formulário ganha um link próprio.';
  try{
-  renderFormEditor(id ? normalizeForm(forms[id]||{}) : cloneData(defaultConfig));
+  renderFormEditor(id ? normalizeForm(forms[id]||{}, id) : cloneData(defaultConfig));
   $('formEditor').showModal();
  }catch(error){
   console.error('Falha ao abrir editor:',error);
@@ -1786,6 +1889,29 @@ $('formSettings').onsubmit = async event => {
  }
 
  draft.extra = extra;
+ {
+  const expEnabled = fields.get('exp-enabled') === 'on';
+  const refAsset = moneyNumber(fields.get('exp-refAsset'));
+  const refInstallment = moneyNumber(fields.get('exp-refInstallment'));
+  const minAsset = moneyNumber(fields.get('exp-minAsset'));
+  const maxAsset = moneyNumber(fields.get('exp-maxAsset'));
+  const stepAsset = moneyNumber(fields.get('exp-stepAsset'));
+  if(expEnabled && (!(refAsset > 0) || !(refInstallment > 0))){
+   $('editorMessage').textContent = 'Nas barras de expectativa, informe um valor de bem e um valor de parcela maiores que zero para a cotação de exemplo.';
+   return;
+  }
+  draft.expectationBars = normalizeExpectationBars({
+   expectationBars: {
+    enabled: expEnabled,
+    position: fields.get('exp-position') || 'first',
+    refAsset: refAsset > 0 ? refAsset : defaultExpectationBars.refAsset,
+    refInstallment: refInstallment > 0 ? refInstallment : defaultExpectationBars.refInstallment,
+    minAsset: minAsset > 0 ? minAsset : defaultExpectationBars.minAsset,
+    maxAsset: maxAsset > 0 ? maxAsset : defaultExpectationBars.maxAsset,
+    stepAsset: stepAsset > 0 ? stepAsset : defaultExpectationBars.stepAsset
+   }
+  }, editingFormId);
+ }
  draft.crmColumns=Array.from($('crmColumnsEditor').querySelectorAll('[data-crm-column]')).map(row=>({key:row.dataset.key,label:row.querySelector('[data-column-label]').value.trim(),enabled:row.querySelector('[data-column-enabled]').checked})).filter(c=>c.label);
  button.disabled = true;
  try{
@@ -1803,7 +1929,7 @@ $('formSettings').onsubmit = async event => {
   });
   updateFormFilter();
   refreshImportFormSelect();
-  config = normalizeForm(forms.principal || {});
+  config = normalizeForm(forms.principal || {}, 'principal');
   $('formEditor').close();
   await loadLeads();
  }catch(error){
@@ -2069,7 +2195,122 @@ function showLeadForm(){
   field.append(input);
   form.insertBefore(field,controls);
  });
+ attachExpectationBars(form);
  setupQuestions(form);
+}
+function attachExpectationBars(form){
+ const exp = normalizeExpectationBars(config, publicFormId);
+ if(!exp.enabled) return;
+ const ratio = exp.refInstallment / exp.refAsset;
+ const minAsset = exp.minAsset;
+ const maxAsset = exp.maxAsset;
+ const stepAsset = exp.stepAsset;
+ const round2 = v => Math.round(v * 100) / 100;
+ const minInst = round2(minAsset * ratio);
+ const maxInst = round2(maxAsset * ratio);
+ const stepInst = Math.max(0.01, round2(stepAsset * ratio));
+
+ const box = document.createElement('div');
+ box.className = 'expectation-bars-box' + (exp.position === 'top' ? ' expectation-bars-top' : '');
+ box.dataset.expectationBars = '1';
+ box.innerHTML =
+  '<div class="expectation-bars-head"><strong>Simule sua expectativa</strong><span>Ajuste o valor do bem ou da parcela e veja a estimativa proporcional na hora.</span></div>'+
+  '<div class="exp-slider-card">'+
+   '<div class="exp-slider-head"><span class="exp-slider-label">1. Valor do bem</span><span class="exp-slider-value" id="expAssetDisplay"></span></div>'+
+   '<input type="range" class="exp-range" id="expAssetSlider" aria-label="Barra de valor do bem" min="'+minAsset+'" max="'+maxAsset+'" step="'+stepAsset+'" value="'+exp.refAsset+'">'+
+   '<div class="exp-limits"><span>'+esc(formatMoneyBR(minAsset))+'</span><span>'+esc(formatMoneyBR(maxAsset))+'</span></div>'+
+  '</div>'+
+  '<div class="exp-slider-card">'+
+   '<div class="exp-slider-head"><span class="exp-slider-label">2. Valor da parcela</span><span class="exp-slider-value" id="expInstDisplay"></span></div>'+
+   '<input type="range" class="exp-range" id="expInstSlider" aria-label="Barra de valor da parcela" min="'+minInst+'" max="'+maxInst+'" step="'+stepInst+'" value="'+round2(exp.refAsset * ratio)+'">'+
+   '<div class="exp-limits"><span>'+esc(formatMoneyBR(minInst))+'</span><span>'+esc(formatMoneyBR(maxInst))+'</span></div>'+
+  '</div>'+
+  '<p class="exp-note">Valores aproximados com base em cotação de referência. A proposta oficial será confirmada pela equipe.</p>';
+
+ const findValueInput = () => {
+  if(!config.custom) return form.querySelector('#assetValue');
+  const idx = config.extra.findIndex(q => q.role === 'value');
+  return idx >= 0 ? form.querySelector('#extra-'+idx) : null;
+ };
+ const findInstallmentInput = () => {
+  if(!config.custom) return null;
+  const idx = config.extra.findIndex(q => /parcela/i.test(String(q.title || '')) && q.type !== 'Opções');
+  return idx >= 0 ? form.querySelector('#extra-'+idx) : null;
+ };
+
+ const assetSlider = box.querySelector('#expAssetSlider');
+ const instSlider = box.querySelector('#expInstSlider');
+ const assetDisplay = box.querySelector('#expAssetDisplay');
+ const instDisplay = box.querySelector('#expInstDisplay');
+
+ const setPct = (slider, val, min, max) => {
+  const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+  slider.style.setProperty('--pct', pct.toFixed(2) + '%');
+ };
+ const syncFormInputs = (assetVal, instVal) => {
+  const vInput = findValueInput();
+  if(vInput && !vInput.dataset.manualEdit){
+   vInput.value = formatMoneyInput(assetVal);
+  }
+  const pInput = findInstallmentInput();
+  if(pInput && !pInput.dataset.manualEdit){
+   pInput.value = formatMoneyInput(instVal);
+  }
+  form.dataset.expAsset = String(assetVal);
+  form.dataset.expInstallment = String(instVal);
+ };
+ const renderValues = (assetVal, instVal, syncInputs = true) => {
+  assetDisplay.textContent = formatMoneyBR(assetVal);
+  instDisplay.innerHTML = esc(formatMoneyBR(instVal)) + '<small>/mês</small>';
+  setPct(assetSlider, assetVal, minAsset, maxAsset);
+  setPct(instSlider, instVal, minInst, maxInst);
+  if(syncInputs) syncFormInputs(assetVal, instVal);
+ };
+
+ const vInputInit = findValueInput();
+ const pInputInit = findInstallmentInput();
+ vInputInit?.addEventListener('input', () => { vInputInit.dataset.manualEdit = '1'; });
+ pInputInit?.addEventListener('input', () => { pInputInit.dataset.manualEdit = '1'; });
+
+ assetSlider.addEventListener('input', () => {
+  const assetVal = Number(assetSlider.value);
+  const instVal = round2(assetVal * ratio);
+  instSlider.value = String(instVal);
+  if(vInputInit) delete vInputInit.dataset.manualEdit;
+  if(pInputInit) delete pInputInit.dataset.manualEdit;
+  renderValues(assetVal, instVal, true);
+ });
+ instSlider.addEventListener('input', () => {
+  const instVal = Number(instSlider.value);
+  const assetVal = Math.max(minAsset, Math.min(maxAsset, round2(instVal / ratio)));
+  assetSlider.value = String(assetVal);
+  if(vInputInit) delete vInputInit.dataset.manualEdit;
+  if(pInputInit) delete pInputInit.dataset.manualEdit;
+  renderValues(assetVal, instVal, true);
+ });
+
+ renderValues(exp.refAsset, round2(exp.refAsset * ratio), true);
+
+ if(exp.position === 'top'){
+  form.prepend(box);
+ }else if(exp.position === 'value'){
+  const valueField = vInputInit?.closest('.field');
+  if(valueField){
+   valueField.prepend(box);
+  }else{
+   const step = document.createElement('div');
+   step.className = 'field';
+   step.dataset.expectationStep = '1';
+   step.append(box);
+   form.prepend(step);
+  }
+ }else{
+  const step = document.createElement('div');
+  step.className = 'field';
+  step.dataset.expectationStep = '1';
+  step.append(box);
+  form.prepend(step);
+ }
 }
 function setupQuestions(form){
  const questions = Array.from(form.querySelectorAll('.field'));
@@ -2085,7 +2326,8 @@ function setupQuestions(form){
  const history = [];
  let current = questions[0];
  const readAnswer = question => {
-  const input = question.querySelector('input,select');
+  const input = question.querySelector('input:not([type="range"]),select');
+  if(!input) return '';
   if(input.type==='radio') return question.querySelector('input:checked')?.value ?? '';
   if(input.type==='number' && ['value','entry'].includes(config.extra[question.dataset.extra]?.role)){
    return input.value.replace('.',',');
@@ -2178,6 +2420,7 @@ function setupQuestions(form){
  function advanceQuestion(confirmSend){
   if($('nextQuestion').disabled) return;
   for(const input of current.querySelectorAll('input,select')){
+   if(input.type === 'range') continue;
    if(input.id === 'entryValue' && input.dataset.none) continue;
    if(input.type !== 'radio' && !input.value.trim() && (input.required || current.dataset.extra === undefined)){
     input.setCustomValidity('Preencha este campo para continuar.');
@@ -2204,9 +2447,16 @@ function setupQuestions(form){
     $('nextQuestion').focus();
     return;
    }
-   submitLead(form, answered().map(item=>({
+   const finalAnswers = answered().map(item=>({
     question:item.question.title, answer:item.answer, role:item.question.role || inferCrmRole(item.question.title)
-   })));
+   }));
+   if(form.dataset.expAsset && !finalAnswers.some(a => a.role === 'value')){
+    finalAnswers.push({question:'Expectativa — Valor do bem', answer:formatMoneyBR(Number(form.dataset.expAsset)), role:'value'});
+   }
+   if(form.dataset.expInstallment && !finalAnswers.some(a => /parcela/i.test(String(a.question || '')))){
+    finalAnswers.push({question:'Expectativa — Valor da parcela', answer:formatMoneyBR(Number(form.dataset.expInstallment)), role:''});
+   }
+   submitLead(form, finalAnswers);
    return;
   }
   history.push(current);
