@@ -463,15 +463,23 @@ body.crm-dark .expectation-preview-pill{background:#192f33;border-color:#355257}
 .expectation-bars-head{display:flex;flex-direction:column;gap:4px}
 .expectation-bars-head strong{font-size:18px;line-height:1.25}
 .expectation-bars-head span{font-size:13px;color:var(--form-muted,#c7d9d4)}
-.exp-slider-card{padding:15px 16px;border-radius:16px;background:var(--form-input-bg,#ffffff14);border:1px solid var(--form-input-border,#ffffff33);display:grid;gap:10px}
-.exp-slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.exp-slider-card{padding:15px 16px;border-radius:16px;background:var(--form-input-bg,#ffffff14);border:1px solid var(--form-input-border,#ffffff33);display:grid;gap:10px;cursor:pointer;transition:border-color .18s ease,background .18s ease,opacity .18s ease,box-shadow .18s ease}
+.exp-slider-card.is-active{border-color:color-mix(in srgb,var(--form-accent,#00AE9D) 72%,white 12%);box-shadow:0 0 0 1px color-mix(in srgb,var(--form-accent,#00AE9D) 35%,transparent);opacity:1}
+.exp-slider-card.is-inactive{opacity:.82}
+.exp-slider-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .exp-slider-label{font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--form-muted,#d0e9e6)}
 .exp-slider-value{font-size:clamp(22px,4.5vw,28px);font-weight:800;letter-spacing:-.02em;color:var(--form-text,#fff)}
 .exp-slider-value small{font-size:13px;font-weight:600;opacity:.85;margin-left:3px}
+.exp-currency-edit{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--form-text,#fff) 9%,transparent);border:1px solid var(--form-input-border,#ffffff44);transition:border-color .15s ease,box-shadow .15s ease}
+.exp-currency-edit:focus-within{border-color:var(--form-accent,#00AE9D);box-shadow:0 0 0 2px color-mix(in srgb,var(--form-accent,#00AE9D) 30%,transparent)}
+.exp-currency-prefix{font-size:clamp(18px,3.6vw,22px);font-weight:800;color:var(--form-muted,#d0e9e6);user-select:none}
+.form-page input.exp-asset-input{width:132px;min-width:96px;min-height:34px!important;padding:2px 4px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--form-text,#fff)!important;font-size:clamp(20px,4.2vw,25px);font-weight:800;letter-spacing:-.02em;text-align:right;outline:none}
 .form-page input.exp-range{appearance:none;-webkit-appearance:none;width:100%;height:10px;min-height:10px!important;padding:0!important;border:0!important;border-radius:999px!important;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--form-accent,#00AE9D) 0%,var(--form-accent,#00AE9D) var(--pct,20%),color-mix(in srgb,var(--form-text,#fff) 22%,transparent) var(--pct,20%),color-mix(in srgb,var(--form-text,#fff) 22%,transparent) 100%)!important}
-.form-page input.exp-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:var(--form-accent,#00AE9D);border:3px solid #fff;box-shadow:0 2px 10px #00000045;cursor:grab;transition:transform .12s ease}
-.form-page input.exp-range::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.1)}
-.form-page input.exp-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--form-accent,#00AE9D);border:3px solid #fff;box-shadow:0 2px 10px #00000045;cursor:grab}
+.form-page input.exp-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:var(--form-accent,#00AE9D);border:3px solid #fff;box-shadow:0 3px 14px color-mix(in srgb,var(--form-accent,#00AE9D) 55%,#00000060);cursor:grab;transition:width .18s ease,height .18s ease,transform .15s ease,box-shadow .18s ease}
+.form-page input.exp-range::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.08)}
+.form-page input.exp-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--form-accent,#00AE9D);border:3px solid #fff;box-shadow:0 3px 14px color-mix(in srgb,var(--form-accent,#00AE9D) 55%,#00000060);cursor:grab;transition:width .18s ease,height .18s ease,transform .15s ease,box-shadow .18s ease}
+.form-page .exp-slider-card.is-inactive input.exp-range::-webkit-slider-thumb{width:14px;height:14px;border-width:2px;box-shadow:0 1px 5px #00000045}
+.form-page .exp-slider-card.is-inactive input.exp-range::-moz-range-thumb{width:14px;height:14px;border-width:2px;box-shadow:0 1px 5px #00000045}
 .exp-limits{display:flex;justify-content:space-between;font-size:11.5px;color:var(--form-muted,#c7d9d4);opacity:.9}
 .exp-note{font-size:11.5px;line-height:1.45;color:var(--form-muted,#c7d9d4);margin:0}
 </style>
@@ -2214,18 +2222,18 @@ function attachExpectationBars(form){
  box.className = 'expectation-bars-box' + (exp.position === 'top' ? ' expectation-bars-top' : '');
  box.dataset.expectationBars = '1';
  box.innerHTML =
-  '<div class="expectation-bars-head"><strong>Simule sua expectativa</strong><span>Ajuste o valor do bem ou da parcela e veja a estimativa proporcional na hora.</span></div>'+
-  '<div class="exp-slider-card">'+
-   '<div class="exp-slider-head"><span class="exp-slider-label">1. Valor do bem</span><span class="exp-slider-value" id="expAssetDisplay"></span></div>'+
+  '<div class="expectation-bars-head"><strong>Simule sua expectativa</strong><span>Arraste uma das barras ou digite o valor do bem para ver a estimativa proporcional.</span></div>'+
+  '<div class="exp-slider-card is-active" data-exp-card="asset">'+
+   '<div class="exp-slider-head"><span class="exp-slider-label">1. Valor do bem</span><label class="exp-currency-edit" aria-label="Digitar valor do bem"><span class="exp-currency-prefix">R$</span><input type="text" class="exp-asset-input" id="expAssetInput" data-exp-input="1" inputmode="decimal" autocomplete="off" placeholder="100.000"></label></div>'+
    '<input type="range" class="exp-range" id="expAssetSlider" aria-label="Barra de valor do bem" min="'+minAsset+'" max="'+maxAsset+'" step="'+stepAsset+'" value="'+exp.refAsset+'">'+
    '<div class="exp-limits"><span>'+esc(formatMoneyBR(minAsset))+'</span><span>'+esc(formatMoneyBR(maxAsset))+'</span></div>'+
   '</div>'+
-  '<div class="exp-slider-card">'+
+  '<div class="exp-slider-card is-inactive" data-exp-card="installment">'+
    '<div class="exp-slider-head"><span class="exp-slider-label">2. Valor da parcela</span><span class="exp-slider-value" id="expInstDisplay"></span></div>'+
    '<input type="range" class="exp-range" id="expInstSlider" aria-label="Barra de valor da parcela" min="'+minInst+'" max="'+maxInst+'" step="'+stepInst+'" value="'+round2(exp.refAsset * ratio)+'">'+
    '<div class="exp-limits"><span>'+esc(formatMoneyBR(minInst))+'</span><span>'+esc(formatMoneyBR(maxInst))+'</span></div>'+
   '</div>'+
-  '<p class="exp-note">Valores aproximados com base em cotação de referência. A proposta oficial será confirmada pela equipe.</p>';
+  '<p class="exp-note">*Valores aproximados, verifique disponibilidade de taxas e grupos.</p>';
 
  const findValueInput = () => {
   if(!config.custom) return form.querySelector('#assetValue');
@@ -2238,10 +2246,25 @@ function attachExpectationBars(form){
   return idx >= 0 ? form.querySelector('#extra-'+idx) : null;
  };
 
+ const assetCard = box.querySelector('[data-exp-card="asset"]');
+ const instCard = box.querySelector('[data-exp-card="installment"]');
  const assetSlider = box.querySelector('#expAssetSlider');
  const instSlider = box.querySelector('#expInstSlider');
- const assetDisplay = box.querySelector('#expAssetDisplay');
+ const assetInput = box.querySelector('#expAssetInput');
  const instDisplay = box.querySelector('#expInstDisplay');
+
+ const setActiveBar = which => {
+  const isAsset = which !== 'installment';
+  assetCard.classList.toggle('is-active', isAsset);
+  assetCard.classList.toggle('is-inactive', !isAsset);
+  instCard.classList.toggle('is-active', !isAsset);
+  instCard.classList.toggle('is-inactive', isAsset);
+ };
+ assetCard.addEventListener('pointerdown', () => setActiveBar('asset'));
+ instCard.addEventListener('pointerdown', () => setActiveBar('installment'));
+ assetSlider.addEventListener('focus', () => setActiveBar('asset'));
+ instSlider.addEventListener('focus', () => setActiveBar('installment'));
+ assetInput.addEventListener('focus', () => setActiveBar('asset'));
 
  const setPct = (slider, val, min, max) => {
   const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
@@ -2259,8 +2282,8 @@ function attachExpectationBars(form){
   form.dataset.expAsset = String(assetVal);
   form.dataset.expInstallment = String(instVal);
  };
- const renderValues = (assetVal, instVal, syncInputs = true) => {
-  assetDisplay.textContent = formatMoneyBR(assetVal);
+ const renderValues = (assetVal, instVal, syncInputs = true, updateAssetText = true) => {
+  if(updateAssetText) assetInput.value = formatMoneyInput(assetVal);
   instDisplay.innerHTML = esc(formatMoneyBR(instVal)) + '<small>/mês</small>';
   setPct(assetSlider, assetVal, minAsset, maxAsset);
   setPct(instSlider, instVal, minInst, maxInst);
@@ -2273,23 +2296,45 @@ function attachExpectationBars(form){
  pInputInit?.addEventListener('input', () => { pInputInit.dataset.manualEdit = '1'; });
 
  assetSlider.addEventListener('input', () => {
+  setActiveBar('asset');
   const assetVal = Number(assetSlider.value);
   const instVal = round2(assetVal * ratio);
   instSlider.value = String(instVal);
   if(vInputInit) delete vInputInit.dataset.manualEdit;
   if(pInputInit) delete pInputInit.dataset.manualEdit;
-  renderValues(assetVal, instVal, true);
+  renderValues(assetVal, instVal, true, true);
  });
  instSlider.addEventListener('input', () => {
+  setActiveBar('installment');
   const instVal = Number(instSlider.value);
   const assetVal = Math.max(minAsset, Math.min(maxAsset, round2(instVal / ratio)));
   assetSlider.value = String(assetVal);
   if(vInputInit) delete vInputInit.dataset.manualEdit;
   if(pInputInit) delete pInputInit.dataset.manualEdit;
-  renderValues(assetVal, instVal, true);
+  renderValues(assetVal, instVal, true, true);
+ });
+ assetInput.addEventListener('input', () => {
+  setActiveBar('asset');
+  const parsed = moneyNumber(assetInput.value);
+  if(!(parsed > 0)) return;
+  const instVal = round2(parsed * ratio);
+  assetSlider.value = String(Math.max(minAsset, Math.min(maxAsset, parsed)));
+  instSlider.value = String(Math.max(minInst, Math.min(maxInst, instVal)));
+  if(vInputInit) delete vInputInit.dataset.manualEdit;
+  if(pInputInit) delete pInputInit.dataset.manualEdit;
+  renderValues(parsed, instVal, true, false);
+ });
+ assetInput.addEventListener('blur', () => {
+  const parsed = moneyNumber(assetInput.value);
+  const fallback = Number(form.dataset.expAsset || assetSlider.value || exp.refAsset);
+  const finalAsset = parsed > 0 ? parsed : fallback;
+  const finalInst = round2(finalAsset * ratio);
+  assetSlider.value = String(Math.max(minAsset, Math.min(maxAsset, finalAsset)));
+  instSlider.value = String(Math.max(minInst, Math.min(maxInst, finalInst)));
+  renderValues(finalAsset, finalInst, true, true);
  });
 
- renderValues(exp.refAsset, round2(exp.refAsset * ratio), true);
+ renderValues(exp.refAsset, round2(exp.refAsset * ratio), true, true);
 
  if(exp.position === 'top'){
   form.prepend(box);
@@ -2326,7 +2371,7 @@ function setupQuestions(form){
  const history = [];
  let current = questions[0];
  const readAnswer = question => {
-  const input = question.querySelector('input:not([type="range"]),select');
+  const input = question.querySelector('input:not([type="range"]):not([data-exp-input]),select');
   if(!input) return '';
   if(input.type==='radio') return question.querySelector('input:checked')?.value ?? '';
   if(input.type==='number' && ['value','entry'].includes(config.extra[question.dataset.extra]?.role)){
